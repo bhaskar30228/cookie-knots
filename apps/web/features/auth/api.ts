@@ -1,0 +1,32 @@
+import { LoginInput } from "./type";
+
+export async function signIn(data: LoginInput) {
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+    const response = await fetch(`${backendUrl}/auth/login`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+        credentials: "include"
+    });
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to login");
+    }
+    return response.json();
+}
+
+export async function getMe() {
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+  const response = await fetch(`${backendUrl}/auth/me`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Not authenticated");
+  }
+
+  return response.json();
+}

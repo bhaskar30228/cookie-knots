@@ -1,0 +1,50 @@
+import Fastify from "fastify";
+import { ZodTypeProvider } from "fastify-type-provider-zod";
+import { validatorCompiler, serializerCompiler } from "fastify-type-provider-zod";
+import { prismaPlugin } from "./plugins/prisma";
+import { AppError } from "./errors/AppErrors"
+import { loginRoutes } from "./modules/auth/login.route";
+import cookie from "@fastify/cookie";
+import { authPlugin } from "./plugins/auth";
+import { productRoutes } from "./modules/product/products.route";
+import cors from '@fastify/cors';
+
+export function buildServer() {
+  const app = Fastify({ logger: true })
+    .withTypeProvider<ZodTypeProvider>();
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+  app.register(cookie, {
+  secret: "boht bada secret",
+  });
+  app.register(cors, {
+    origin: 'http://localhost:3000', // frontend origin
+    credentials: true,               // allow set cookie
+  });
+  // Plugins
+  app.register(prismaPlugin);
+  app.register(authPlugin);
+  
+  // Routes
+  app.register(loginRoutes, { prefix: "/api/v1/auth" });
+  app.register(productRoutes, { prefix: "/api/v1" });
+  app.register(productRoutes, { prefix: "/api/v1/admin" });
+  
+  
+
+app.setErrorHandler((error, request, reply) => {
+  if (error instanceof AppError) {
+    return reply.status(error.statusCode).send({
+      message: error.message,
+    });
+  }
+
+  app.log.error(error);
+
+  return reply.status(500).send({
+    message: "Internal Server Error",
+  });
+});
+
+  return app;
+}

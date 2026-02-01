@@ -1,0 +1,42 @@
+import { PrismaClient } from "@mydb/db";
+import { AppError } from "../../errors/AppErrors";
+import { loginInput, registerInput } from "./loginSchema";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { loginRepo } from "./login.repo";
+
+export async function loginService(prisma: PrismaClient, input: loginInput) {
+    const user =await loginRepo.find(prisma, {email:input.email});
+    if(!user){
+        throw new AppError("Invalid email",401);
+    }
+    const isPasswordValid=await bcrypt.compare(input.password,user.password||"");
+    if(!isPasswordValid){
+        throw new AppError("Invalid password",401);
+    }
+    
+    const token=jwt.sign(
+        {sub:user.id,email:user.email,role:user.role},
+        process.env.JWT_SECRET!,
+        {expiresIn:"1h"}
+    );
+    return {token,message:"Login successful"};
+}
+
+export async function registerService(prisma: PrismaClient, input: registerInput & {name:string}) {
+    const existingUser=await loginRepo.find(prisma,{email:input.email});
+    if(existingUser){
+        throw new AppError("Email already exists",409);
+        
+    } 
+    const hashedPassword=await bcrypt.hash(input.password,10);
+    const newUser=await prisma.user.create({
+        data:{
+            email:input.email,
+            password:hashedPassword,
+            name:input.name,
+            role:input.role||"CUSTOMER",
+        }
+    });
+    return {message:"Registration successful",userId:newUser.id};
+}
