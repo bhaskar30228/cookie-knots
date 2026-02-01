@@ -9,14 +9,15 @@ export default function AddProductsPage() {
     const [slug, setSlug] = React.useState("");
     const [imageUrl, setImageUrl] = React.useState("");
     const handleAddProduct = () => {
-        const formattedImages = imageUrl
-        .filter((url) => url.trim() !== "") // Remove empty inputs
-        .map((url) => ({
-            url: url,
-            altText: productName, // Provide the required object structure
+        const urlString = Array.isArray(imageUrl) ? imageUrl[0] : imageUrl;
+        const imagesArray = [
+        {
+            url: urlString, // This MUST be a string
+            altText: productName || "Product image",
             order: 1
-        }));
-        mutate({ name:productName, price, description, slug, images:formattedImages });
+        }
+    ];
+        mutate({ name:productName, price, description, slug, images:imagesArray });
     };
     return (
         <div>
@@ -40,7 +41,7 @@ export default function AddProductsPage() {
                 </div>
                 <div className="mb-4">
                     <label className="block mb-2">Image Url</label>
-                    <input type="text" className="w-full p-2 border rounded" value={imageUrl[0]} onChange={(e) => setImageUrl([e.target.value])} />
+                    <input type="text" className="w-full p-2 border rounded" onChange={(e)=>setImageUrl(e.target.value)} />
                 </div>
                 <button
                     type="button"
