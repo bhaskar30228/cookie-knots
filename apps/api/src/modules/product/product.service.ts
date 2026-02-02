@@ -13,11 +13,19 @@ export async function getAllProductsService(prisma: PrismaClient,query: ProductQ
 
 
 export async function createProductService(prisma: PrismaClient, input: CreateProductInput) {
+    const existing = await prisma.product.findUnique({
+        where: { slug: input.slug }
+    });
+
+    if (existing) {
+        throw new AppError("A product with this slug already exists", 400);
+    }
+    
     const newProduct=await productRepo.create(prisma,input);
     if(!newProduct){
         throw new AppError("Product creation failed",500);
     }
-    return newProduct;
+    return {newProduct,message:"Product Crated Successfully"};
 }
 
 
@@ -27,7 +35,7 @@ export async function updateProductService(prisma: PrismaClient, productId: stri
     if(!updateProduct){
         throw new AppError("Product update failed",500);
     }
-    return updateProduct;
+    return {updateProduct,message:"Product Updated Successfully"};
 }
 
 
@@ -36,5 +44,5 @@ export async function getProductById(prisma:PrismaClient,productId:string){
     if(!product){
         throw new AppError("Product not found")
     }
-    return product;
+    return {product};
 }

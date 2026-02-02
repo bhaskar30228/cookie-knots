@@ -3,18 +3,23 @@ import  { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useAuth, useLogout } from '@/features/auth/hooks';
+import toast from 'react-hot-toast';
 
 export function Navbar() {
   const router = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
+  const { mutate, isPending } = useLogout();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { data: auth } = useAuth();
+
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
+  
   // Close mobile menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -32,6 +37,41 @@ export function Navbar() {
     { name: 'Custom Orders', href: '/custom' },
     { name: 'About Us', href: '/about' },
   ];
+
+  const handleLogoutConfirm = () => {
+  toast.custom((t) => (
+    <div
+      className={`${
+        t.visible ? "animate-enter" : "animate-leave"
+      } bg-white shadow-2xl rounded-xl p-4 flex flex-col gap-3 w-72`}
+    >
+      <p className="text-sm font-semibold text-gray-800">
+        Do you want to logout?
+      </p>
+
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={() => toast.dismiss(t.id)}
+          className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100"
+        >
+          No
+        </button>
+
+        <button
+          onClick={() => {
+            mutate();
+            toast.dismiss(t.id);
+          }}
+          disabled={isPending}
+          className="px-3 py-1.5 text-sm rounded-md bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50"
+        >
+          {isPending ? "Logging out..." : "Yes"}
+        </button>
+      </div>
+    </div>
+  ));
+};
+
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
@@ -95,11 +135,14 @@ export function Navbar() {
                 3
               </span>
             </button>
-            
-            <button onClick={() => router.push('/login')} className="hidden sm:block px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-500 text-white text-sm font-bold rounded-full hover:from-orange-700 hover:to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 hover:-translate-y-0.5">
-              Sign In
+            {auth?
+            <button  onClick={handleLogoutConfirm} className="hidden sm:block px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-500 text-white text-sm font-bold rounded-full hover:from-orange-700 hover:to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 hover:-translate-y-0.5">
+              {isPending ? "Logging out..." : "Logout"}
             </button>
-
+            :<button onClick={()=>router.push("/login")} className="hidden sm:block px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-500 text-white text-sm font-bold rounded-full hover:from-orange-700 hover:to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 hover:-translate-y-0.5">
+              SignIn
+            </button>
+            }
             {/* Mobile Toggle */}
             <button 
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -139,6 +182,7 @@ export function Navbar() {
             </button>
           </ul>
         </div>
+
       </nav>
     </header>
   );

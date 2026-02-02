@@ -30,3 +30,16 @@ export async function getMe() {
 
   return response.json();
 }
+
+export async function logout(){
+   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+    const response = await fetch(`${backendUrl}/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to logout");
+  }
+  return response.json();
+}

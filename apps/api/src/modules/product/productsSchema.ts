@@ -41,6 +41,7 @@ export const getProductByIdSchema = {
   params: z.object({
     id: z.string().uuid(),
   }),
+
 };
 
 
@@ -59,9 +60,14 @@ export const GetProductsResponseSchema = z.object({
   products: z.array(ProductResponseSchema),
 });
 
+// Add this to your schema file
+export const GetProductByIdResponseSchema = z.object({
+  product: ProductResponseSchema,
+});
 
 export const CreateProductResponseSchema = z.object({
   product: ProductResponseSchema,
+  message:z.string()
 });
 
 export const UpdateProductResponseSchema = z.object({

@@ -1,9 +1,8 @@
-import { request } from "https";
 import { requireAdmin } from "../../guards/requireAdmin";
 import { requireAuth } from "../../guards/requireAuth";
 import { ZodFastifyInstance } from "../../types/fastify";
 import { createProductService, getAllProductsService, getProductById, updateProductService } from "./product.service";
-import {  CreateProductResponseSchema, createProductSchema, getProductByIdSchema, GetProductsResponseSchema, ProductQueryInput, productQuerySchema, UpdateProductInput, UpdateProductParams, UpdateProductResponseSchema, updateProductSchema } from "./productsSchema";
+import {  CreateProductResponseSchema, createProductSchema, GetProductByIdResponseSchema, getProductByIdSchema, GetProductsResponseSchema, productQuerySchema, UpdateProductResponseSchema, updateProductSchema } from "./productsSchema";
 
 export async function productRoutes(app: ZodFastifyInstance) {
     app.get("/products",
@@ -39,12 +38,13 @@ export async function productRoutes(app: ZodFastifyInstance) {
     },
     async(request,reply)=>{
         const products=await createProductService(app.prisma,request.body);
-        const serializedProducts ={
-                ...products,
-                createdAt: products.createdAt.toISOString(),
-                updatedAt: products.updatedAt.toISOString(),
-            };
-        return reply.status(201).send({product:serializedProducts});
+        const productData=products.newProduct
+        const serializedProduct = {
+            ...productData,
+            createdAt: productData.createdAt.toISOString(),
+            updatedAt: productData.updatedAt.toISOString(),
+        };
+        return reply.status(201).send({product:serializedProduct,message:products.message});
     }
     )
 
@@ -62,35 +62,45 @@ export async function productRoutes(app: ZodFastifyInstance) {
         const productId=request.params.id;
         const updateData=request.body;
         const updatedProduct=await updateProductService(app.prisma,productId,updateData);
+        const updatedData=updatedProduct.updateProduct
+
         const serializedProducts ={
-                ...updatedProduct,
-                createdAt: updatedProduct.createdAt.toISOString(),
-                updatedAt: updatedProduct.updatedAt.toISOString(),
+                ...updatedData,
+                createdAt: updatedData.createdAt.toISOString(),
+                updatedAt: updatedData.updatedAt.toISOString(),
             };
         return reply.status(200).send({updatedProduct:serializedProducts});
     }
     )
 
     app.get("/products/:id",
-        {
-            preHandler:[requireAuth],
-            schema:{
-                ...getProductByIdSchema,
-                response:{
-                    200: CreateProductResponseSchema
-                }
+    {
+        preHandler: [requireAuth],
+        schema: {
+            ...getProductByIdSchema,
+            response: {
+                // Use the single product schema here
+                200: GetProductByIdResponseSchema 
             }
-        },
-        async(request,reply)=>{
-            const productId=request.params.id;
-            const product=await getProductById(app.prisma,productId)
-            const serializedProducts ={
-                ...product,
-                createdAt: product.createdAt.toISOString(),
-                updatedAt: product.updatedAt.toISOString(),
-            };
-            return reply.status(200).send({product:serializedProducts})
         }
+    },
+    async (request, reply) => {
+        const productId = request.params.id;
+        const result = await getProductById(app.prisma, productId);
+        
+        // Destructure the product from your service return { product }
+        const actualProduct = result.product;
 
-    )
+        const serializedProduct = {
+            ...actualProduct,
+            // Prisma Date objects must be converted to strings for JSON
+            createdAt: actualProduct.createdAt.toISOString(),
+            updatedAt: actualProduct.updatedAt.toISOString(),
+        };
+
+        return reply.status(200).send({ 
+            product: serializedProduct,  
+        });
+    }
+);
 }

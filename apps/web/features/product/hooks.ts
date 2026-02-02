@@ -2,9 +2,9 @@
 import { useMutation,useQuery, useQueryClient } from "@tanstack/react-query";
 import { createProduct,fetchProducts,getProductById,updateProduct } from "./api";
 import { CreateProductInput, UpdateProductInput } from "./types";
+import { ProductQueryInput } from "@practice/schemas";
 
-
-export function useProducts(queryParams?:Record<string,string|number|boolean>) {
+export function useProducts(queryParams:ProductQueryInput) {
     return useQuery({
         queryKey: ['products',queryParams],
         queryFn: () => fetchProducts(queryParams),

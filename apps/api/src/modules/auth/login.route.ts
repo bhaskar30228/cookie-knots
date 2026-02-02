@@ -1,7 +1,7 @@
 import { requireAuth } from "../../guards/requireAuth";
 import { ZodFastifyInstance } from "../../types/fastify";
 import { loginService, registerService } from "./login.service";
-import {  loginSchema, registerSchema } from "./loginSchema"
+import { loginSchema,registerSchema } from "./loginSchema";
 
 export async function loginRoutes(app: ZodFastifyInstance) {
     app.post(
