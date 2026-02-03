@@ -8,7 +8,7 @@ export async function getAllProductsService(prisma: PrismaClient,query: ProductQ
     if(!products){
         throw new AppError("No products found",404);
     }
-    return products;
+    return products;``
 }
 
 

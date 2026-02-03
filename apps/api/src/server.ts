@@ -8,6 +8,7 @@ import cookie from "@fastify/cookie";
 import { authPlugin } from "./plugins/auth";
 import { productRoutes } from "./modules/product/products.route";
 import cors from '@fastify/cors';
+import { categoryRoutes } from "./modules/category/category.route";
 
 export function buildServer() {
   const app = Fastify({ logger: true })
@@ -28,6 +29,7 @@ export function buildServer() {
   // Routes
   app.register(loginRoutes, { prefix: "/api/v1/auth" });
   app.register(productRoutes, { prefix: "/api/v1" });
+  app.register(categoryRoutes, { prefix: "/api/v1" });
   app.register(productRoutes, { prefix: "/api/v1/admin" });
   
   

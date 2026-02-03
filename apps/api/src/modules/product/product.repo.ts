@@ -20,6 +20,7 @@ export const productRepo={
                 slug: input.slug,
                 description: input.description,
                 price: input.price,
+                categoryId: input.categoryId,
                 images: {  
                     create: input.images?.map((img) => ({
                         url: img.url,

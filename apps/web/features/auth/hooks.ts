@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LoginInput } from "./type";
-import { getMe, logout, signIn } from "./api";
+import { LoginInput, RegisterInput } from "./type";
+import { getMe, logout, signIn,register } from "./api";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "./error";
@@ -42,6 +42,20 @@ export function useLogout(){
             toast.success(data.message)
             queryClient.setQueryData(["auth"],null);
             queryClient.invalidateQueries({queryKey:["auth"]})
+        },
+        onError:(error)=>{
+            toast.error(getErrorMessage(error))
+        }
+    })
+}
+
+export function UseRegister(){
+    const router=useRouter();
+    return useMutation({
+        mutationFn:(data:RegisterInput)=>register(data),
+        onSuccess:(data)=>{
+            toast.success(data.message);
+            router.push('/login');
         },
         onError:(error)=>{
             toast.error(getErrorMessage(error))

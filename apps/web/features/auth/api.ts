@@ -1,4 +1,4 @@
-import { LoginInput } from "./type";
+import { LoginInput, RegisterInput } from "./type";
 
 export async function signIn(data: LoginInput) {
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -42,4 +42,22 @@ export async function logout(){
     throw new Error(errorData.message || "Failed to logout");
   }
   return response.json();
+}
+
+
+export async function  register(data:RegisterInput) {
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const response=await fetch(`${backendUrl}/auth/register`,{
+    method:"POST",
+    headers: {
+      "Content-Type": "application/json", 
+    },
+    body:JSON.stringify(data),
+    credentials:"include"
+  })
+  if(!response.ok){
+    const errorData=await response.json();
+    throw new Error(errorData.message)
+  }
+  return response.json()
 }

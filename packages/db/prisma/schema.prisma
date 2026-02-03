@@ -12,38 +12,184 @@ enum Role {
   CUSTOMER
 }
 
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  FAILED
+}
+
+enum PaymentStatus {
+  INITIATED
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
 model User {
-  name      String
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String?
-  role      Role     @default(CUSTOMER)
+  id       String  @id @default(uuid())
+  name     String
+  email    String  @unique
+  password String?
+  role     Role    @default(CUSTOMER)
+
+  isEmailVerified Boolean @default(false)
+  isBlocked       Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  addresses         Address[]
+  orders            Order[]
+  auditLogs         AuditLog[]
+  VerificationToken VerificationToken[]
+}
+
+model Product {
+  id          String  @id @default(uuid())
+  name        String
+  slug        String  @unique
+  description String
+  price       Int
+  isActive    Boolean @default(true)
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  stock Stock?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  images    ProductImage[]
+  OrderItem OrderItem[]
+}
+
+model ProductImage {
+  id        String  @id @default(uuid())
+  url       String
+  altText   String?
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  order Int @default(0)
+}
+
+model Address {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  fullName   String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String
+  country    String
+
+  isDefault Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  Order     Order[]
+}
+
+model Category {
+  id       String  @id @default(uuid())
+  name     String
+  slug     String  @unique
+  isActive Boolean @default(true)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+}
+
+model Stock {
+  id        String  @id @default(uuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id])
+
+  quantity Int
+  reserved Int @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  status      OrderStatus @default(PENDING)
+  totalAmount Int // cents
+
+  addressId String
+  address   Address @relation(fields: [addressId], references: [id])
+
+  items   OrderItem[]
+  payment Payment?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-model Product {
-  id          String   @id @default(uuid())
-  name        String
-  slug        String   @unique
-  description String
-  price       Int      // store in cents
-  isActive    Boolean  @default(true)
+model Payment {
+  id      String @id @default(uuid())
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id])
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  provider      String // stripe, razorpay, etc
+  providerRefId String // payment_intent_id
+  status        PaymentStatus
 
-  images      ProductImage[]
+  amount   Int
+  currency String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
+model AuditLog {
+  id     String  @id @default(uuid())
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
 
-model ProductImage {
-  id        String   @id @default(uuid())
-  url       String
-  altText   String?
+  action   String // e.g. PRODUCT_CREATED, ORDER_CANCELLED
+  entity   String
+  entityId String
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+}
+
+model VerificationToken {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  token     String   @unique
+  type      String // EMAIL_VERIFY, RESET_PASSWORD
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+}
+
+model OrderItem {
+  id      String @id @default(uuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id])
+
   productId String
-  product   Product  @relation(fields: [productId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
 
-  order     Int      @default(0)
+  productName String
+  unitPrice   Int
+  quantity    Int
+
+  createdAt DateTime @default(now())
 }
