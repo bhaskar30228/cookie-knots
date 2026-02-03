@@ -5,6 +5,7 @@ export declare const createProductSchema: {
         slug: z.ZodString;
         description: z.ZodString;
         price: z.ZodNumber;
+        categoryId: z.ZodString;
         images: z.ZodOptional<z.ZodArray<z.ZodObject<{
             url: z.ZodString;
             altText: z.ZodOptional<z.ZodString>;
@@ -23,6 +24,7 @@ export declare const createProductSchema: {
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         images?: {
             url: string;
             altText?: string | undefined;
@@ -33,6 +35,7 @@ export declare const createProductSchema: {
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         images?: {
             url: string;
             altText?: string | undefined;
@@ -46,15 +49,18 @@ export declare const updateProductSchema: {
         description: z.ZodOptional<z.ZodString>;
         price: z.ZodOptional<z.ZodNumber>;
         isActive: z.ZodOptional<z.ZodBoolean>;
+        categoryId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         name?: string | undefined;
         description?: string | undefined;
         price?: number | undefined;
+        categoryId?: string | undefined;
         isActive?: boolean | undefined;
     }, {
         name?: string | undefined;
         description?: string | undefined;
         price?: number | undefined;
+        categoryId?: string | undefined;
         isActive?: boolean | undefined;
     }>;
     params: z.ZodObject<{
@@ -70,11 +76,14 @@ export declare const productQuerySchema: {
         page: z.ZodDefault<z.ZodNumber>;
         limit: z.ZodDefault<z.ZodNumber>;
         isActive: z.ZodOptional<z.ZodBoolean>;
+        categoryId: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         page: number;
         limit: number;
+        categoryId?: string | undefined;
         isActive?: boolean | undefined;
     }, {
+        categoryId?: string | undefined;
         isActive?: boolean | undefined;
         page?: number | undefined;
         limit?: number | undefined;
@@ -96,6 +105,7 @@ export declare const ProductResponseSchema: z.ZodObject<{
     description: z.ZodString;
     price: z.ZodNumber;
     isActive: z.ZodBoolean;
+    categoryId: z.ZodString;
     createdAt: z.ZodString;
     updatedAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
@@ -103,6 +113,7 @@ export declare const ProductResponseSchema: z.ZodObject<{
     slug: string;
     description: string;
     price: number;
+    categoryId: string;
     isActive: boolean;
     id: string;
     createdAt: string;
@@ -112,6 +123,7 @@ export declare const ProductResponseSchema: z.ZodObject<{
     slug: string;
     description: string;
     price: number;
+    categoryId: string;
     isActive: boolean;
     id: string;
     createdAt: string;
@@ -125,6 +137,7 @@ export declare const GetProductsResponseSchema: z.ZodObject<{
         description: z.ZodString;
         price: z.ZodNumber;
         isActive: z.ZodBoolean;
+        categoryId: z.ZodString;
         createdAt: z.ZodString;
         updatedAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -132,6 +145,7 @@ export declare const GetProductsResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -141,6 +155,7 @@ export declare const GetProductsResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -152,6 +167,7 @@ export declare const GetProductsResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -163,6 +179,7 @@ export declare const GetProductsResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -177,6 +194,7 @@ export declare const CreateProductResponseSchema: z.ZodObject<{
         description: z.ZodString;
         price: z.ZodNumber;
         isActive: z.ZodBoolean;
+        categoryId: z.ZodString;
         createdAt: z.ZodString;
         updatedAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -184,6 +202,7 @@ export declare const CreateProductResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -193,33 +212,39 @@ export declare const CreateProductResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
         updatedAt: string;
     }>;
+    message: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     product: {
         name: string;
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
         updatedAt: string;
     };
+    message?: string | undefined;
 }, {
     product: {
         name: string;
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
         updatedAt: string;
     };
+    message?: string | undefined;
 }>;
 export declare const UpdateProductResponseSchema: z.ZodObject<{
     updatedProduct: z.ZodObject<{
@@ -229,6 +254,7 @@ export declare const UpdateProductResponseSchema: z.ZodObject<{
         description: z.ZodString;
         price: z.ZodNumber;
         isActive: z.ZodBoolean;
+        categoryId: z.ZodString;
         createdAt: z.ZodString;
         updatedAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
@@ -236,6 +262,7 @@ export declare const UpdateProductResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -245,6 +272,7 @@ export declare const UpdateProductResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -256,6 +284,7 @@ export declare const UpdateProductResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;
@@ -267,6 +296,7 @@ export declare const UpdateProductResponseSchema: z.ZodObject<{
         slug: string;
         description: string;
         price: number;
+        categoryId: string;
         isActive: boolean;
         id: string;
         createdAt: string;

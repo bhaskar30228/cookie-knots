@@ -1,13 +1,23 @@
 "use client";
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useProducts } from '@/features/product/hooks';
+import { useAuth } from '@/features/auth/hooks';
+import { useRouter } from 'next/navigation';
 
 export default function ProductList() {
+    const router=useRouter()
     const [page, setPage] = useState(1);
     const limit = 10; // Match your backend default
-
+    const {data:auth,isLoading:authLoading}=useAuth()
     const { data, isLoading } = useProducts({ page, limit });
-
+    useEffect(()=>{
+        if(!auth){
+            router.replace("/login")
+        }
+    },[auth,router])
+    if (authLoading) {
+        return <p>Checking authentication...</p>;
+    }
     if (isLoading) return <p>Loading...</p>;
 
     return (

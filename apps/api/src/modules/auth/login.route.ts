@@ -1,3 +1,4 @@
+import { request } from "node:http";
 import { requireAuth } from "../../guards/requireAuth";
 import { ZodFastifyInstance } from "../../types/fastify";
 import { loginService, registerService } from "./login.service";
@@ -27,7 +28,7 @@ export async function loginRoutes(app: ZodFastifyInstance) {
     app.post("/register",
     {
         schema:{
-            body:registerSchema
+            body:registerSchema,
         },
     },
     async(request,reply)=>{
@@ -43,6 +44,21 @@ export async function loginRoutes(app: ZodFastifyInstance) {
    async(request,reply)=>{
     return reply.status(200).send({user:request.user,authenticated:true});
    }
+   )
+
+   app.post("/logout",
+        {preHandler:[requireAuth],
+
+        },
+        async(request,reply)=>{
+            reply.clearCookie("auth_token",{
+                path:"/",
+                httpOnly:true,
+                secure:process.env.NODE_ENV=="production",
+                sameSite:"lax"
+            })
+            return reply.status(200).send({ message: "Logged out successfully" })
+        }
    )
 }
 
