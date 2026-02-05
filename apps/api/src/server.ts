@@ -9,18 +9,29 @@ import { authPlugin } from "./plugins/auth";
 import { productRoutes } from "./modules/product/products.route";
 import cors from '@fastify/cors';
 import { categoryRoutes } from "./modules/category/category.route";
+import multipart from "@fastify/multipart";
+import { uploadImageRoutes } from "./modules/images/images.route";
 
 export function buildServer() {
   const app = Fastify({ logger: true })
     .withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+  
+  app.register(multipart, {
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB max
+  },
+  });
+
   app.register(cookie, {
   secret: "boht bada secret",
   });
   app.register(cors, {
-    origin: 'http://localhost:3000', // frontend origin
-    credentials: true,               // allow set cookie
+    origin: 'http://localhost:3000',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type' ] ,
+    credentials: true,             
   });
   // Plugins
   app.register(prismaPlugin);
@@ -31,6 +42,7 @@ export function buildServer() {
   app.register(productRoutes, { prefix: "/api/v1" });
   app.register(categoryRoutes, { prefix: "/api/v1" });
   app.register(productRoutes, { prefix: "/api/v1/admin" });
+  app.register(uploadImageRoutes, { prefix: "/api/v1/admin/images" });
   
   
 

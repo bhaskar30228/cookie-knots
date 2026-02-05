@@ -3,7 +3,6 @@ import {CreateProductInput,UpdateProductInput} from './types';
 export async function fetchProducts(queryParams?:Record<string,string|number|boolean>){
     const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
     const url=new URL(`${backendUrl}/products`);
-    console.log(url.toString(),"fetching products");
     if(queryParams){
         Object.entries(queryParams).forEach(([key,value])=>{
             url.searchParams.append(key,String(value));
@@ -54,7 +53,9 @@ export async function updateProduct(productId:string,data:UpdateProductInput){
 
 export async function getProductById(productId:string){
     const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
-    const response=await fetch(`${backendUrl}/products/${productId}`);
+    const response=await fetch(`${backendUrl}/products/${productId}`,{
+        credentials:"include"
+    });
     if(!response.ok){
         throw new Error('Failed to fetch product');
     }

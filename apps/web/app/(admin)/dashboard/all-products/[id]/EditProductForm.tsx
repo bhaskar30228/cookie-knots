@@ -1,4 +1,3 @@
-// app/(admin)/dashboard/all-products/[id]/EditProductForm.tsx
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -7,8 +6,7 @@ import { useUpdateProduct } from "@/features/product/hooks";
 import { UpdateProductInput, updateProductSchema } from "@practice/schemas";
 
 interface EditProductProps {
-  // initialData is now guaranteed to exist by the parent guard
-  initialData: any; 
+  initialData: any;
 }
 
 export default function EditProductForm({ initialData }: EditProductProps) {
@@ -29,74 +27,157 @@ export default function EditProductForm({ initialData }: EditProductProps) {
   });
 
   const onSubmit = (data: UpdateProductInput) => {
-    // Passes the UUID from initialData and the new form values
     mutate({ id: initialData.id, data });
   };
 
   return (
-    <div className="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-sm border">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">Edit Product</h2>
-      
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {/* Name Field */}
-        <div>
-          <label className="block text-sm font-semibold mb-1">Product Name</label>
-          <input
-            {...register("name")}
-            className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none"
-          />
-          {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
+    <>
+      <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Quicksand:wght@400;500;600&display=swap');
+      `}</style>
+
+      <div className="max-w-4xl mx-auto">
+        {/* Page Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-12 h-12 bg-gradient-to-br from-[#9CAF88] to-[#D4896C] rounded-xl flex items-center justify-center text-2xl shadow-md">
+              ✏️
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-[#3A3A3A]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+                Edit Product
+              </h1>
+              <p className="text-sm text-[#3A3A3A]/60" style={{ fontFamily: "'Quicksand', sans-serif" }}>
+                Update product details and settings
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Price Field */}
-        <div>
-          <label className="block text-sm font-semibold mb-1">Price</label>
-          <input
-            type="number"
-            {...register("price", { valueAsNumber: true })}
-            className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none"
-          />
-          {errors.price && <p className="text-red-500 text-xs mt-1">{errors.price.message}</p>}
+        {/* Form Card */}
+        <div className="bg-white rounded-2xl shadow-sm border border-[#3A3A3A]/10 p-8">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            {/* Product Name */}
+            <div>
+              <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
+                Product Name *
+              </label>
+              <input
+                {...register("name")}
+                className="w-full px-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#9CAF88] focus:ring-2 focus:ring-[#9CAF88]/20 outline-none transition-all"
+                style={{ fontFamily: "'Quicksand', sans-serif" }}
+              />
+              {errors.name && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <span>⚠️</span> {errors.name.message}
+                </p>
+              )}
+            </div>
+
+            {/* Price */}
+            <div>
+              <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
+                Price (in cents) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#3A3A3A]/40 font-semibold">
+                  ¢
+                </span>
+                <input
+                  type="number"
+                  {...register("price", { valueAsNumber: true })}
+                  className="w-full pl-10 pr-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#9CAF88] focus:ring-2 focus:ring-[#9CAF88]/20 outline-none transition-all"
+                  style={{ fontFamily: "'Quicksand', sans-serif" }}
+                />
+              </div>
+              <p className="text-xs text-[#3A3A3A]/50 mt-1.5">
+                Current: ${(initialData.price / 100).toFixed(2)}
+              </p>
+              {errors.price && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <span>⚠️</span> {errors.price.message}
+                </p>
+              )}
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
+                Description *
+              </label>
+              <textarea
+                {...register("description")}
+                className="w-full px-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#9CAF88] focus:ring-2 focus:ring-[#9CAF88]/20 outline-none transition-all resize-none"
+                style={{ fontFamily: "'Quicksand', sans-serif" }}
+                rows={5}
+              />
+              {errors.description && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <span>⚠️</span> {errors.description.message}
+                </p>
+              )}
+            </div>
+
+            {/* Active Toggle */}
+            <div className="flex items-center gap-4 p-4 bg-gradient-to-br from-[#9CAF88]/10 to-[#D4896C]/10 rounded-xl border border-[#9CAF88]/20">
+              <input
+                type="checkbox"
+                id="isActive"
+                {...register("isActive")}
+                className="w-5 h-5 accent-[#9CAF88] cursor-pointer"
+              />
+              <label htmlFor="isActive" className="cursor-pointer flex-1" style={{ fontFamily: "'Quicksand', sans-serif" }}>
+                <div className="font-semibold text-[#3A3A3A]">Product is Active</div>
+                <div className="text-xs text-[#3A3A3A]/60 mt-0.5">
+                  When active, this product will be visible to customers
+                </div>
+              </label>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-4 pt-4">
+              <button
+                type="button"
+                onClick={() => window.history.back()}
+                className="flex-1 px-6 py-4 border-2 border-[#3A3A3A]/20 text-[#3A3A3A] font-bold rounded-xl hover:bg-[#FFF8F0] transition-all"
+                style={{ fontFamily: "'Quicksand', sans-serif" }}
+              >
+                Cancel
+              </button>
+              
+              <button
+                type="submit"
+                disabled={isPending}
+                className="flex-1 px-6 py-4 bg-gradient-to-br from-[#9CAF88] to-[#D4896C] text-white font-bold rounded-xl hover:shadow-lg hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all shadow-md"
+                style={{ fontFamily: "'Quicksand', sans-serif" }}
+              >
+                {isPending ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                    Saving Changes...
+                  </span>
+                ) : (
+                  <span className="flex items-center justify-center gap-2">
+                    <span>💾</span>
+                    Update Product
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* Error Message */}
+            {isMutateError && (
+              <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-start gap-3">
+                <span className="text-xl">⚠️</span>
+                <div>
+                  <p className="font-semibold mb-1">Error Updating Product</p>
+                  <p className="text-sm">{mutateError?.message || "Failed to update product."}</p>
+                </div>
+              </div>
+            )}
+          </form>
         </div>
-
-        {/* Description Field */}
-        <div>
-          <label className="block text-sm font-semibold mb-1">Description</label>
-          <textarea
-            {...register("description")}
-            className="w-full p-2 border rounded h-32 focus:ring-2 focus:ring-blue-500 outline-none"
-          />
-          {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description.message}</p>}
-        </div>
-
-        {/* Active Toggle */}
-        <div className="flex items-center gap-3 p-2 bg-gray-50 rounded">
-          <input
-            type="checkbox"
-            id="isActive"
-            {...register("isActive")}
-            className="w-4 h-4 accent-blue-600"
-          />
-          <label htmlFor="isActive" className="text-sm font-medium cursor-pointer">
-            Product is active and visible
-          </label>
-        </div>
-
-        {/* Action Button */}
-        <button
-          type="submit"
-          disabled={isPending}
-          className="w-full py-3 bg-blue-600 text-white font-bold rounded hover:bg-blue-700 transition-colors disabled:bg-blue-300"
-        >
-          {isPending ? "Saving Changes..." : "Update Product"}
-        </button>
-
-        {isMutateError && (
-          <p className="p-3 bg-red-50 text-red-600 rounded text-sm border border-red-200">
-            {mutateError?.message || "Failed to update product."}
-          </p>
-        )}
-      </form>
-    </div>
+      </div>
+    </>
   );
 }

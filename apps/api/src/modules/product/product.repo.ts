@@ -11,6 +11,7 @@ export const productRepo={
             skip: (params.page - 1) * params.limit,
             take: params.limit,
             orderBy: { createdAt: 'desc'  },
+            include: { images: true },
     });
     },
     create: async (prisma: PrismaClient, input: CreateProductInput) => {
@@ -29,6 +30,7 @@ export const productRepo={
                     })) || [],
                 },
             },
+            include: { images: true },
         });
     }
     ,
@@ -55,7 +57,8 @@ export const productRepo={
     ,
     get:async(prisma:PrismaClient,productId:string)=>{
         return await prisma.product.findUnique({
-            where:{id:productId}
+            where:{id:productId},
+            include: { images: true },
         })
     }
 }
