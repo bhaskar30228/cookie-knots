@@ -46,6 +46,13 @@ export const getProductByIdSchema = {
   }),
 };
 
+export const ImageResponseSchema = z.object({
+  id: z.string(),
+  url: z.string().url(),
+  altText: z.string().nullable().optional(),
+  productId: z.string(),
+});
+
 // Response Schemas
 export const ProductResponseSchema = z.object({
   id: z.string(),
@@ -57,6 +64,8 @@ export const ProductResponseSchema = z.object({
   categoryId: z.string(), // Added to match your Prisma model
   createdAt: z.coerce.string(), // Use coerce to handle Date objects
   updatedAt: z.coerce.string(),
+  images: z.array(ImageResponseSchema),
+  
 });
 
 export const GetProductsResponseSchema = z.object({

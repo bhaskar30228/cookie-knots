@@ -1,189 +1,478 @@
-"use client";
-import  { useState, useEffect } from 'react';
-import Link from 'next/link';
+'use client';
+
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useAuth, useLogout } from '@/features/auth/hooks';
-import toast from 'react-hot-toast';
+import Link from 'next/link';
 
-export function Navbar() {
-  const router = useRouter();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const { mutate, isPending } = useLogout();
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { data: auth } = useAuth();
-
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-  
-  // Close mobile menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (mobileMenuOpen && !(event.target as Element).closest('nav')) {
-        setMobileMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [mobileMenuOpen]);
 
-  const navItems = [
-    { name: 'Home', href: '/' },
-    { name: 'Shop Knots', href: '/shop' },
-    { name: 'Custom Orders', href: '/custom' },
-    { name: 'About Us', href: '/about' },
+  const navLinks = [
+    { name: 'Shop', href: '/products' },
+    { name: 'Collections', href: '/collections' },
+    { name: 'About', href: '/about' },
+    // { name: 'Custom Orders', href: '/custom' },
+    { name: 'Contact', href: '/contact' }
   ];
 
-  const handleLogoutConfirm = () => {
-  toast.custom((t) => (
-    <div
-      className={`${
-        t.visible ? "animate-enter" : "animate-leave"
-      } bg-white shadow-2xl rounded-xl p-4 flex flex-col gap-3 w-72`}
-    >
-      <p className="text-sm font-semibold text-gray-800">
-        Do you want to logout?
-      </p>
-
-      <div className="flex justify-end gap-2">
-        <button
-          onClick={() => toast.dismiss(t.id)}
-          className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100"
-        >
-          No
-        </button>
-
-        <button
-          onClick={() => {
-            mutate();
-            toast.dismiss(t.id);
-          }}
-          disabled={isPending}
-          className="px-3 py-1.5 text-sm rounded-md bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50"
-        >
-          {isPending ? "Logging out..." : "Yes"}
-        </button>
-      </div>
-    </div>
-  ));
-};
-
-
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
-      <nav className={`
-        w-full transition-all duration-500 border-b-2 shadow-lg
-        ${isScrolled 
-          ? 'bg-white/95 backdrop-blur-xl border-orange-200 shadow-2xl py-3' 
-          : 'bg-white/85 backdrop-blur-md border-orange-100 shadow-lg py-4'}
-      `}>
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-4 md:px-8">
-          
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group cursor-pointer">
-            <div className="relative h-12 w-12 rounded-full bg-gradient-to-br from-orange-100 to-orange-200 border-2 border-orange-300 overflow-hidden shadow-lg group-hover:rotate-12 transition-transform duration-500">
-              <div className="relative h-full w-full">
-                <Image 
-                  src="/Gemini_Generated_Image_mzx9lqmzx9lqmzx9.png" 
-                  alt="Cookie Knots Logo" 
-                  fill
-                  className="object-cover scale-110 group-hover:scale-125 transition-transform duration-500"
-                  priority
-                />
-              </div>
+    <>
+      <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Quicksand:wght@400;500;600&display=swap');
+        
+        :root {
+          --cream: #FFF8F0;
+          --terracotta: #D4896C;
+          --sage: #9CAF88;
+          --clay: #C69C7B;
+          --charcoal: #3A3A3A;
+          --warm-white: #FFFBF7;
+        }
+
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          background: var(--cream);
+          font-family: 'Quicksand', sans-serif;
+        }
+
+        .navbar-container {
+          position: sticky;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navbar-container.scrolled {
+          background: rgba(255, 248, 240, 0.95);
+          backdrop-filter: blur(12px);
+          box-shadow: 0 4px 24px rgba(58, 58, 58, 0.08);
+        }
+
+        .navbar {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 1.5rem 2rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          transition: padding 0.3s ease;
+        }
+
+        .navbar-container.scrolled .navbar {
+          padding: 1rem 2rem;
+        }
+
+        .logo-section {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          text-decoration: none;
+          position: relative;
+          z-index: 10;
+        }
+
+        .logo-wrapper {
+          position: relative;
+          width: 50px;
+          height: 50px;
+          transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .logo-section:hover .logo-wrapper {
+          transform: rotate(5deg) scale(1.05);
+        }
+
+        .logo-background {
+          position: absolute;
+          inset: -4px;
+          background: linear-gradient(135deg, var(--terracotta), var(--clay));
+          border-radius: 50%;
+          opacity: 0.15;
+          filter: blur(8px);
+          transition: opacity 0.3s ease;
+        }
+
+        .logo-section:hover .logo-background {
+          opacity: 0.25;
+        }
+
+        .brand-name {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 1.75rem;
+          font-weight: 700;
+          color: var(--charcoal);
+          letter-spacing: 0.02em;
+          position: relative;
+        }
+
+        .brand-tagline {
+          font-family: 'Quicksand', sans-serif;
+          font-size: 0.7rem;
+          color: var(--terracotta);
+          letter-spacing: 0.15em;
+          text-transform: uppercase;
+          margin-top: -4px;
+          font-weight: 500;
+        }
+
+        .nav-links {
+          display: flex;
+          gap: 2.5rem;
+          align-items: center;
+          list-style: none;
+        }
+
+        .nav-link {
+          position: relative;
+          font-family: 'Quicksand', sans-serif;
+          font-size: 0.95rem;
+          font-weight: 500;
+          color: var(--charcoal);
+          text-decoration: none;
+          padding: 0.5rem 0;
+          transition: color 0.3s ease;
+          letter-spacing: 0.02em;
+        }
+
+        .nav-link::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 0;
+          height: 2px;
+          background: linear-gradient(90deg, var(--terracotta), var(--sage));
+          transform: translateX(-50%);
+          transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-link:hover {
+          color: var(--terracotta);
+        }
+
+        .nav-link:hover::after {
+          width: 100%;
+        }
+
+        .nav-actions {
+          display: flex;
+          align-items: center;
+          gap: 1.5rem;
+        }
+
+        .icon-button {
+          position: relative;
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 0.5rem;
+          color: var(--charcoal);
+          transition: all 0.3s ease;
+          font-size: 1.3rem;
+        }
+
+        .icon-button:hover {
+          color: var(--terracotta);
+          transform: translateY(-2px);
+        }
+
+        .cart-badge {
+          position: absolute;
+          top: 0;
+          right: 0;
+          background: var(--terracotta);
+          color: white;
+          font-size: 0.65rem;
+          font-weight: 600;
+          padding: 0.15rem 0.4rem;
+          border-radius: 10px;
+          font-family: 'Quicksand', sans-serif;
+        }
+
+        .cta-button {
+          background: linear-gradient(135deg, var(--terracotta), var(--clay));
+          color: white;
+          border: none;
+          padding: 0.75rem 1.75rem;
+          border-radius: 50px;
+          font-family: 'Quicksand', sans-serif;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          box-shadow: 0 4px 12px rgba(212, 137, 108, 0.25);
+          letter-spacing: 0.02em;
+        }
+
+        .cta-button:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(212, 137, 108, 0.35);
+        }
+
+        .menu-toggle {
+          display: none;
+          flex-direction: column;
+          gap: 6px;
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 0.5rem;
+          z-index: 1001;
+        }
+
+        .menu-toggle span {
+          width: 26px;
+          height: 2px;
+          background: var(--charcoal);
+          transition: all 0.3s ease;
+          border-radius: 2px;
+        }
+
+        .menu-toggle.open span:nth-child(1) {
+          transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .menu-toggle.open span:nth-child(2) {
+          opacity: 0;
+        }
+
+        .menu-toggle.open span:nth-child(3) {
+          transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .mobile-menu {
+          position: fixed;
+          top: 0;
+          right: -100%;
+          width: 100%;
+          max-width: 400px;
+          height: 100vh;
+          background: var(--warm-white);
+          padding: 6rem 2rem 2rem;
+          transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          box-shadow: -4px 0 24px rgba(58, 58, 58, 0.1);
+          overflow-y: auto;
+        }
+
+        .mobile-menu.open {
+          right: 0;
+        }
+
+        .mobile-nav-links {
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+          list-style: none;
+          margin-bottom: 2rem;
+        }
+
+        .mobile-nav-link {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 1.75rem;
+          font-weight: 600;
+          color: var(--charcoal);
+          text-decoration: none;
+          padding: 1rem 0;
+          border-bottom: 1px solid rgba(58, 58, 58, 0.08);
+          transition: all 0.3s ease;
+          letter-spacing: 0.01em;
+        }
+
+        .mobile-nav-link:hover {
+          color: var(--terracotta);
+          padding-left: 1rem;
+        }
+
+        .mobile-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          margin-top: 2rem;
+        }
+
+        .decorative-element {
+          position: absolute;
+          width: 120px;
+          height: 120px;
+          border-radius: 50%;
+          background: radial-gradient(circle, var(--sage), transparent);
+          opacity: 0.06;
+          pointer-events: none;
+          animation: float 20s ease-in-out infinite;
+        }
+
+        .decorative-element:nth-child(1) {
+          top: -40px;
+          right: 10%;
+          animation-delay: 0s;
+        }
+
+        .decorative-element:nth-child(2) {
+          bottom: -60px;
+          left: 15%;
+          animation-delay: 5s;
+          background: radial-gradient(circle, var(--terracotta), transparent);
+        }
+
+        @keyframes float {
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        @media (max-width: 968px) {
+          .nav-links {
+            display: none;
+          }
+
+          .nav-actions .cta-button {
+            display: none;
+          }
+
+          .menu-toggle {
+            display: flex;
+          }
+
+          .navbar {
+            padding: 1.25rem 1.5rem;
+          }
+
+          .brand-name {
+            font-size: 1.5rem;
+          }
+
+          .logo-wrapper {
+            width: 45px;
+            height: 45px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .navbar {
+            padding: 1rem 1rem;
+          }
+
+          .brand-name {
+            font-size: 1.35rem;
+          }
+
+          .brand-tagline {
+            font-size: 0.6rem;
+          }
+
+          .logo-wrapper {
+            width: 40px;
+            height: 40px;
+          }
+        }
+      `}</style>
+
+      <nav className={`navbar-container ${scrolled ? 'scrolled' : ''}`}>
+        <div className="decorative-element"></div>
+        <div className="decorative-element"></div>
+        
+        <div className="navbar">
+          <Link href="/" className="logo-section">
+            <div className="logo-wrapper">
+              <div className="logo-background"></div>
+              <Image
+                src="/Gemini_Generated_Image_mzx9lqmzx9lqmzx9.png"
+                alt="Cookie Knots Logo"
+                width={50}
+                height={50}
+                style={{ position: 'relative', zIndex: 1, borderRadius: '50%' }}
+              />
             </div>
-            <div className="flex flex-col">
-              <span className="text-2xl font-black text-gray-900 tracking-tight leading-none">
-                Cookie <span className="text-orange-600">Knots</span>
-              </span>
-              <span className="text-[10px] font-semibold text-orange-500 uppercase tracking-[0.2em] mt-1">
-                Handcrafted with love
-              </span>
+            <div>
+              <div className="brand-name">Cookie Knots</div>
+              <div className="brand-tagline">Handcrafted with Love</div>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <ul className="hidden md:flex items-center gap-8">
-            {navItems.map((item) => (
-              <li key={item.name}>
-                <Link 
-                  href={item.href}
-                  className="relative text-sm font-semibold text-gray-800 hover:text-orange-600 transition-colors py-2 group"
-                >
-                  {item.name}
-                  <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-gradient-to-r from-orange-400 to-orange-600 rounded-full transition-all duration-300 group-hover:w-full"></span>
-                  <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-orange-300 blur-[2px] rounded-full transition-all duration-500 delay-75 group-hover:w-full opacity-70"></span>
+          <ul className="nav-links">
+            {navLinks.map((link, index) => (
+              <li key={index}>
+                <Link href={link.href} className="nav-link">
+                  {link.name}
                 </Link>
               </li>
             ))}
           </ul>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-4">
-            <button 
-              aria-label="Shopping cart"
-              className="p-3 rounded-full bg-orange-50 text-gray-800 hover:bg-orange-100 transition-all duration-300 relative shadow-sm hover:shadow-md group"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:scale-110 transition-transform">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-              </svg>
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-red-500 text-xs font-bold text-white shadow-lg animate-pulse">
-                3
-              </span>
+          <div className="nav-actions">
+            <button className="icon-button" aria-label="Search">
+              🔍
             </button>
-            {auth?
-            <button  onClick={handleLogoutConfirm} className="hidden sm:block px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-500 text-white text-sm font-bold rounded-full hover:from-orange-700 hover:to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 hover:-translate-y-0.5">
-              {isPending ? "Logging out..." : "Logout"}
+            <button className="icon-button" aria-label="Account">
+              👤
             </button>
-            :<button onClick={()=>router.push("/login")} className="hidden sm:block px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-500 text-white text-sm font-bold rounded-full hover:from-orange-700 hover:to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 hover:-translate-y-0.5">
-              SignIn
+            <button className="icon-button" aria-label="Shopping Cart">
+              🛒
+              <span className="cart-badge">3</span>
             </button>
-            }
-            {/* Mobile Toggle */}
-            <button 
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle mobile menu"
-              className="md:hidden p-3 rounded-full bg-orange-50 text-gray-800 hover:bg-orange-100 transition-colors shadow-sm"
-            >
-              <div className="w-6 flex flex-col items-center justify-center gap-1.5">
-                <span className={`h-0.5 w-6 bg-gray-800 transition-all duration-300 ${mobileMenuOpen ? 'rotate-45 translate-y-2' : ''}`}></span>
-                <span className={`h-0.5 bg-gray-800 transition-all duration-300 ${mobileMenuOpen ? 'opacity-0 w-0' : 'w-5'}`}></span>
-                <span className={`h-0.5 w-6 bg-gray-800 transition-all duration-300 ${mobileMenuOpen ? '-rotate-45 -translate-y-2' : ''}`}></span>
-              </div>
-            </button>
+            <button className="cta-button">Start Creating</button>
           </div>
-        </div>
 
-        {/* Mobile Menu */}
-        <div className={`
-          md:hidden mt-4 mx-4 bg-gradient-to-b from-white to-orange-50/50 rounded-2xl p-6 shadow-xl border border-orange-100 backdrop-blur-xl transition-all duration-300 origin-top overflow-hidden
-          ${mobileMenuOpen ? 'max-h-96 opacity-100 visible' : 'max-h-0 opacity-0 invisible p-0'}
-        `}>
-          <ul className="flex flex-col gap-2">
-            {navItems.map((item) => (
-              <li key={item.name}>
-                <Link 
-                  href={item.href} 
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-lg font-semibold text-gray-800 p-4 hover:bg-white/80 rounded-2xl transition-all hover:shadow-md active:scale-[0.99]"
-                >
-                  <div className="h-1 w-3 bg-orange-400 rounded-full"></div>
-                  {item.name}
-                </Link>
-              </li>
-            ))}
-            <hr className="border-orange-100 my-4" />
-            <button className="w-full py-4 bg-gradient-to-r from-orange-100 to-orange-50 text-orange-900 font-bold rounded-2xl hover:from-orange-200 hover:to-orange-100 transition-all shadow-md active:scale-[0.99]">
-              My Account
-            </button>
-          </ul>
+          <button 
+            className={`menu-toggle ${mobileMenuOpen ? 'open' : ''}`}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </div>
-
       </nav>
-    </header>
+
+      <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
+        <ul className="mobile-nav-links">
+          {navLinks.map((link, index) => (
+            <li key={index}>
+              <Link 
+                href={link.href} 
+                className="mobile-nav-link"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {link.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mobile-actions">
+          <button className="cta-button" style={{ width: '100%' }}>
+            Start Creating
+          </button>
+        </div>
+      </div>
+
+      {mobileMenuOpen && (
+        <div 
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(58, 58, 58, 0.4)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 999
+          }}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+    </>
   );
 }

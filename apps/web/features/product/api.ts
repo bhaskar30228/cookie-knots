@@ -21,7 +21,7 @@ export async function fetchProducts(queryParams?:Record<string,string|number|boo
 
 
 export async function createProduct(data:CreateProductInput){
-    const backendUrl=process.env.BACKEND_URL;
+    const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
     const response=await fetch(`${backendUrl}/products`,{
         method:'POST',
         headers:{
@@ -37,13 +37,14 @@ export async function createProduct(data:CreateProductInput){
 
 
 export async function updateProduct(productId:string,data:UpdateProductInput){
-    const backendUrl=process.env.BACKEND_URL;
+    const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
     const response=await fetch(`${backendUrl}/products/${productId}`,{
         method:'PUT',
         headers:{
             'Content-Type':'application/json',
         },
-        body:JSON.stringify(data),
+        credentials: 'include', 
+        body: JSON.stringify(data),
     });
     if(!response.ok){
         throw new Error('Failed to update product');
@@ -52,7 +53,7 @@ export async function updateProduct(productId:string,data:UpdateProductInput){
 }
 
 export async function getProductById(productId:string){
-    const backendUrl=process.env.BACKEND_URL;
+    const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
     const response=await fetch(`${backendUrl}/products/${productId}`);
     if(!response.ok){
         throw new Error('Failed to fetch product');
