@@ -1,34 +1,13 @@
 "use client";
-import { useEffect, useState } from 'react';
 import { useProducts } from '@/features/product/hooks';
-import { useAuth } from '@/features/auth/hooks';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 
 export default function ProductList() {
-    const router = useRouter();
     const [page, setPage] = useState(1);
     const limit = 10;
-    const { data: auth, isLoading: authLoading } = useAuth();
     const { data, isLoading } = useProducts({ page, limit });
-
-    useEffect(() => {
-        if (!auth) {
-            router.replace("/login");
-        }
-    }, [auth, router]);
-
-    if (authLoading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#FFF8F0] to-[#FFFBF7]">
-                <div className="text-center">
-                    <div className="inline-block w-16 h-16 border-4 border-[#D4896C] border-t-transparent rounded-full animate-spin mb-4"></div>
-                    <p className="text-[#3A3A3A] font-quicksand text-lg">Checking authentication...</p>
-                </div>
-            </div>
-        );
-    }
 
     if (isLoading) {
         return (

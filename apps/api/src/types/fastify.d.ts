@@ -1,5 +1,6 @@
 import "fastify";
 import type { PrismaClient } from "@mydb/db";
+import { AuthUser } from "../plugins/auth";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -7,10 +8,6 @@ declare module "fastify" {
   }
 
   interface FastifyRequest {
-    user?: {
-      sub: string;
-      email: string;
-      role: "ADMIN" | "CUSTOMER";
-    };
+    user?: AuthUser;
   }
 }

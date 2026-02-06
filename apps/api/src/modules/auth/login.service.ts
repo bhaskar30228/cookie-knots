@@ -3,7 +3,7 @@ import { AppError } from "../../errors/AppErrors";
 import { loginInput, registerInput } from "./loginSchema";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { loginRepo } from "./login.repo";
+import { loginRepo, me } from "./login.repo";
 
 export async function loginService(prisma: PrismaClient, input: loginInput) {
     const user =await loginRepo.find(prisma, {email:input.email});
@@ -39,4 +39,9 @@ export async function registerService(prisma: PrismaClient, input: registerInput
         }
     });
     return {message:"Registration successful",userId:newUser.id};
+}
+
+export async function getMeService(prisma: PrismaClient, userId: string) {
+    const user=await me.data(prisma,userId)
+    return {message:"UserInfo found",user}
 }

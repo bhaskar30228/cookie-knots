@@ -1,7 +1,7 @@
 import { request } from "node:http";
 import { requireAuth } from "../../guards/requireAuth";
 import { ZodFastifyInstance } from "../../types/fastify";
-import { loginService, registerService } from "./login.service";
+import { getMeService, loginService, registerService } from "./login.service";
 import { loginSchema,registerSchema } from "./loginSchema";
 
 export async function loginRoutes(app: ZodFastifyInstance) {
@@ -38,13 +38,27 @@ export async function loginRoutes(app: ZodFastifyInstance) {
    )
 
    app.get("/me",
-   {
+  {
     preHandler: [requireAuth],
-   },
-   async(request,reply)=>{
-    return reply.status(200).send({user:request.user,authenticated:true});
-   }
-   )
+  },
+  async (request, reply) => {
+    try {
+        if (!request.user || !request.user.sub) {
+      return reply.status(401).send({ message: "Token payload missing user ID" });
+    }
+      const user = await getMeService(app.prisma, request.user!.sub);
+      return reply.status(200).send({ 
+        user, 
+        authenticated: true 
+      });
+    } catch (error) {
+      return reply.status(404).send({ 
+        message: "User not found", 
+        authenticated: false 
+      });
+    }
+  }
+);
 
    app.post("/logout",
         {preHandler:[requireAuth],
