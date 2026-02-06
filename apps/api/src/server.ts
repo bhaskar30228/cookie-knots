@@ -11,6 +11,7 @@ import cors from '@fastify/cors';
 import { categoryRoutes } from "./modules/category/category.route";
 import multipart from "@fastify/multipart";
 import { uploadImageRoutes } from "./modules/images/images.route";
+import { AddressRoutes } from "./modules/address/address.route";
 
 export function buildServer() {
   const app = Fastify({ logger: true })
@@ -43,7 +44,7 @@ export function buildServer() {
   app.register(categoryRoutes, { prefix: "/api/v1" });
   app.register(productRoutes, { prefix: "/api/v1/admin" });
   app.register(uploadImageRoutes, { prefix: "/api/v1/admin/images" });
-  
+  app.register(AddressRoutes,{ prefix: "/api/v1/auth" })
   
 
 app.setErrorHandler((error, request, reply) => {

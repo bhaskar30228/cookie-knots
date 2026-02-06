@@ -1,5 +1,10 @@
 import fp from "fastify-plugin";
 import jwt from "jsonwebtoken";
+export interface AuthUser {
+  sub: string;
+  email: string;
+  role: "ADMIN" | "CUSTOMER";
+}
 
 export const authPlugin=fp(async (app)=>{
     app.decorateRequest("user",undefined);
@@ -9,11 +14,7 @@ export const authPlugin=fp(async (app)=>{
            return ;
         }
         try{
-            const payload=jwt.verify(token,process.env.JWT_SECRET!) as {
-                sub:string;
-                email:string;
-                role:"ADMIN" | "CUSTOMER";
-            }
+            const payload=jwt.verify(token,process.env.JWT_SECRET!) as AuthUser
             request.user=payload;
         }
         catch{

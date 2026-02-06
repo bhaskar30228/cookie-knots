@@ -22,11 +22,13 @@ export default function LoginPage() {
     resolver: zodResolver(LoginSchema),
   });
 
-  useEffect(() => {
-    if (auth) {
-      router.replace("/products");
-    }
-  }, [auth, router]);
+  console.log(auth,"yeh hai new auth")
+  
+  useEffect(()=>{
+    if(auth && !authLoading){
+     router.replace("/")
+  }
+  },[auth,router,authLoading])
 
   if (authLoading) {
     return <p>Checking authentication...</p>;

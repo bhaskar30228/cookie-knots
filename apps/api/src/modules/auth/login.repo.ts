@@ -7,3 +7,23 @@ export const loginRepo={
         });
     }
 }
+
+
+export const me={
+    data:async(prisma:PrismaClient,userId:string)=>{
+        return  prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        isEmailVerified: true,
+        createdAt: true,
+        addresses: {
+            where: { isDefault: true }
+        }
+        },
+    });
+    }
+}
