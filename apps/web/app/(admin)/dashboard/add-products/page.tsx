@@ -2,9 +2,12 @@
 
 import { useAdminCreateProduct } from "@/features/admin/product/hooks";
 import { useCategories } from "@/features/admin/category/hooks";
-import { createProductSchema, CreateProductInput } from "@practice/schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import PageHeader from "@/components/admin/PageHeader";
+import { createProductSchema } from "@/features/admin/product/schema";
+import { CreateProductInput } from "@/features/admin/product/types";
+
 
 export default function AddProductsPage() {
   const { mutate, isPending, isError, error } = useAdminCreateProduct();
@@ -15,170 +18,110 @@ export default function AddProductsPage() {
     handleSubmit,
     formState: { errors },
   } = useForm<CreateProductInput>({
-    resolver: zodResolver(createProductSchema.body),
+    resolver: zodResolver(createProductSchema),
   });
 
   const onSubmit = (data: CreateProductInput) => {
-    const images = data.images?.[0]?.url ? data.images : [];
-    mutate({ ...data, images });
+    mutate(data);
   };
 
   return (
-    <>
-      <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Quicksand:wght@400;500;600&display=swap');
-      `}</style>
+    <div>
+      {/* Dynamic Header */}
+      <PageHeader
+        title="Add New Product"
+        subtitle="Create a new handcrafted item for your collection"
+      />
 
-      <div className="max-w-4xl mx-auto">
-        {/* Page Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-[#D4896C] to-[#C69C7B] rounded-xl flex items-center justify-center text-2xl shadow-md">
-              🧶
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-[#3A3A3A]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-                Add New Product
-              </h1>
-              <p className="text-sm text-[#3A3A3A]/60" style={{ fontFamily: "'Quicksand', sans-serif" }}>
-                Create a new handcrafted item for your collection
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Form Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#3A3A3A]/10 p-8">
+      {/* Content Area */}
+      <div className="p-8">
+        <div className="max-w-4xl bg-white rounded-xl border border-gray-200 p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Category Selection */}
+            {/* Category */}
             <div>
-              <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
-                Category *
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Category <span className="text-red-500">*</span>
               </label>
-              <div className="relative">
-                <select
-                  {...register("categoryId")}
-                  className="w-full px-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#D4896C] focus:ring-2 focus:ring-[#D4896C]/20 outline-none transition-all appearance-none cursor-pointer"
-                  style={{ fontFamily: "'Quicksand', sans-serif" }}
-                  disabled={isLoadingCats}
-                >
-                  <option value="">Select a category</option>
-                  {categoriesData?.categories?.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#3A3A3A]/40">
-                  ▼
-                </div>
-              </div>
+              <select
+                {...register("categoryId")}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all text-sm bg-white"
+                disabled={isLoadingCats}
+              >
+                <option value="">Select a category</option>
+                {categoriesData?.categories?.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
               {errors.categoryId && (
-                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
-                  <span>⚠️</span> {errors.categoryId.message}
-                </p>
+                <p className="text-red-600 text-xs mt-1.5">{errors.categoryId.message}</p>
               )}
             </div>
 
-            {/* Name & Slug - Two Column Layout */}
+            {/* Name & Slug */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Name */}
               <div>
-                <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
-                  Product Name *
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Product Name <span className="text-red-500">*</span>
                 </label>
                 <input
                   {...register("name")}
                   placeholder="e.g. Lavender Dream Blanket"
-                  className="w-full px-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#D4896C] focus:ring-2 focus:ring-[#D4896C]/20 outline-none transition-all"
-                  style={{ fontFamily: "'Quicksand', sans-serif" }}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all text-sm"
                 />
                 {errors.name && (
-                  <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
-                    <span>⚠️</span> {errors.name.message}
-                  </p>
+                  <p className="text-red-600 text-xs mt-1.5">{errors.name.message}</p>
                 )}
               </div>
 
-              {/* Slug */}
               <div>
-                <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
-                  URL Slug *
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  URL Slug <span className="text-red-500">*</span>
                 </label>
                 <input
                   {...register("slug")}
                   placeholder="e.g. lavender-dream-blanket"
-                  className="w-full px-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#D4896C] focus:ring-2 focus:ring-[#D4896C]/20 outline-none transition-all"
-                  style={{ fontFamily: "'Quicksand', sans-serif" }}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all text-sm"
                 />
                 {errors.slug && (
-                  <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
-                    <span>⚠️</span> {errors.slug.message}
-                  </p>
+                  <p className="text-red-600 text-xs mt-1.5">{errors.slug.message}</p>
                 )}
               </div>
             </div>
 
             {/* Price */}
             <div>
-              <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
-                Price (in cents) *
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Price (in cents) <span className="text-red-500">*</span>
               </label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#3A3A3A]/40 font-semibold">
-                  ¢
-                </span>
-                <input
-                  type="number"
-                  {...register("price", { valueAsNumber: true })}
-                  placeholder="2999"
-                  className="w-full pl-10 pr-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#D4896C] focus:ring-2 focus:ring-[#D4896C]/20 outline-none transition-all"
-                  style={{ fontFamily: "'Quicksand', sans-serif" }}
-                />
-              </div>
-              <p className="text-xs text-[#3A3A3A]/50 mt-1.5">Enter price in cents (e.g., 2999 = $29.99)</p>
+              <input
+                type="number"
+                {...register("price", { valueAsNumber: true })}
+                placeholder="2999"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all text-sm"
+              />
+              <p className="text-xs text-gray-500 mt-1.5">
+                Enter price in cents (e.g., 2999 = $29.99)
+              </p>
               {errors.price && (
-                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
-                  <span>⚠️</span> {errors.price.message}
-                </p>
+                <p className="text-red-600 text-xs mt-1.5">{errors.price.message}</p>
               )}
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
-                Description *
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Description <span className="text-red-500">*</span>
               </label>
               <textarea
                 {...register("description")}
                 placeholder="Describe your handcrafted product..."
-                className="w-full px-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#D4896C] focus:ring-2 focus:ring-[#D4896C]/20 outline-none transition-all resize-none"
-                style={{ fontFamily: "'Quicksand', sans-serif" }}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all resize-none text-sm"
                 rows={5}
               />
               {errors.description && (
-                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
-                  <span>⚠️</span> {errors.description.message}
-                </p>
-              )}
-            </div>
-
-            {/* Image URL */}
-            <div>
-              <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
-                Image URL (Optional)
-              </label>
-              <input
-                {...register("images.0.url")}
-                placeholder="https://example.com/image.png"
-                className="w-full px-4 py-3 border border-[#3A3A3A]/20 rounded-xl bg-[#FFF8F0]/30 focus:bg-white focus:border-[#D4896C] focus:ring-2 focus:ring-[#D4896C]/20 outline-none transition-all"
-                style={{ fontFamily: "'Quicksand', sans-serif" }}
-              />
-              <p className="text-xs text-[#3A3A3A]/50 mt-1.5">You can upload images later from the Upload Images page</p>
-              {errors.images?.[0]?.url && (
-                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
-                  <span>⚠️</span> {errors.images[0].url.message}
-                </p>
+                <p className="text-red-600 text-xs mt-1.5">{errors.description.message}</p>
               )}
             </div>
 
@@ -187,36 +130,29 @@ export default function AddProductsPage() {
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full px-6 py-4 bg-gradient-to-br from-[#D4896C] to-[#C69C7B] text-white font-bold rounded-xl hover:shadow-lg hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all shadow-md"
-                style={{ fontFamily: "'Quicksand', sans-serif" }}
+                className="w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm"
               >
                 {isPending ? (
                   <span className="flex items-center justify-center gap-2">
-                    <span className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     Creating Product...
                   </span>
                 ) : (
-                  <span className="flex items-center justify-center gap-2">
-                    <span>✨</span>
-                    Create Product
-                  </span>
+                  "Create Product"
                 )}
               </button>
             </div>
 
-            {/* Error Message */}
+            {/* Error */}
             {isError && (
-              <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-start gap-3">
-                <span className="text-xl">⚠️</span>
-                <div>
-                  <p className="font-semibold mb-1">Error Creating Product</p>
-                  <p className="text-sm">{error?.message || "An unexpected error occurred"}</p>
-                </div>
+              <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+                <p className="font-semibold mb-1">Error Creating Product</p>
+                <p>{error?.message || "An unexpected error occurred"}</p>
               </div>
             )}
           </form>
         </div>
       </div>
-    </>
+    </div>
   );
 }

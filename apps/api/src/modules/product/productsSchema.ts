@@ -8,13 +8,6 @@ export const createProductSchema = {
     price: z.number().int().positive("Price must be a positive integer"),
     // This was the missing field causing your Prisma error
     categoryId: z.string().uuid("Invalid Category ID format"), 
-    images: z.array(
-      z.object({
-        url: z.string().url("Invalid image URL"),
-        altText: z.string().optional(),
-        order: z.number().int().optional(),
-      })
-    ).optional(),
   }),
 };
 

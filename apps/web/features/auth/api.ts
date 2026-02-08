@@ -1,3 +1,4 @@
+import { updateProfileInput } from "./type";
 import { AddressInput, LoginInput, RegisterInput } from "./type";
 
 export async function signIn(data: LoginInput) {
@@ -77,5 +78,24 @@ export async function address(data:AddressInput){
     const errorData=await response.json();
     throw new Error(errorData.message)
   }
-  return response.json; 
+  return response.json(); 
+}
+
+
+export async function updateUser(data:updateProfileInput){
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const response=await fetch(`${backendUrl}/auth/me/profile`,{
+    method:"PUT",
+    headers:{
+      "Content-type":"application/json",
+    },
+    body:JSON.stringify(data),
+    credentials:"include"
+  })
+
+  if(!response.ok){
+    const errorData=await response.json();
+    throw new Error(errorData.message);
+  }
+  return response.json();
 }

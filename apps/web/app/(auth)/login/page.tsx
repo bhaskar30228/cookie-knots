@@ -1,19 +1,19 @@
 "use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useLogin, useAuth } from "@/features/auth/hooks";
 import { LoginSchema } from "@/features/auth/schema";
 import { LoginInput } from "@/features/auth/type";
+import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const { data: auth, isLoading: authLoading } = useAuth();
+  const {  isLoading: authLoading ,data} = useAuth();
   const { mutate, isPending } = useLogin();
-
+  const searchParams=useSearchParams();
+  const redirect=searchParams.get("redirect") || "/";
+  const router=useRouter()
   const {
     register,
     handleSubmit,
@@ -21,19 +21,17 @@ export default function LoginPage() {
   } = useForm<LoginInput>({
     resolver: zodResolver(LoginSchema),
   });
-
-  console.log(auth,"yeh hai new auth")
   
   useEffect(()=>{
-    if(auth && !authLoading){
-     router.replace("/")
-  }
-  },[auth,router,authLoading])
+    if(!authLoading && data){
+      router.replace(redirect)
+
+    }
+  },[router,data,authLoading,redirect])
 
   if (authLoading) {
     return <p>Checking authentication...</p>;
   }
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <form

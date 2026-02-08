@@ -7,13 +7,6 @@ export const createProductSchema = z.object({
   price: z.number().min(1, "Price must be greater than 0"),
   // Added categoryId to match backend requirements
   categoryId: z.string().uuid("Please select a valid category"), 
-  images: z.array(
-    z.object({
-      url: z.string().url("Invalid image URL"),
-      altText: z.string().optional(),
-      order: z.number().int().optional(),
-    })
-  ).optional().default([]),
 });
 
 export const updateProductSchema = z.object({

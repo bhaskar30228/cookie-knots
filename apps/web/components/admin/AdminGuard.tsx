@@ -1,25 +1,37 @@
 "use client";
-import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/hooks";
 
 export default function AdminGuard({ children }: { children: React.ReactNode }) {
-    const {data: auth, isLoading} = useAuth();
-    console.log("AdminGuard auth data:", auth);
-    const router = useRouter();
-    useEffect(() => {
-        if (!isLoading && (!auth || !auth.user || !auth.user.role?.includes('ADMIN'))) {
-            console.log("Redirecting to login, user is not admin or not authenticated");
-            if(!auth || !auth.user) {
-            router.replace("/login");
-            } else {
-                router.replace("/"); // Redirect non-admin users to home or appropriate page
-            } 
-        }
-    }, [auth, isLoading, router]);
+  const { data: auth, isLoading } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
 
-    if (isLoading || !auth || !auth.user || !auth.user.role?.includes('ADMIN')) {
-        return <p>Verifying Admin Permissions...</p>;
+  const user = auth?.user?.user;
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isLoading && !auth) {
+      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+      return;
     }
-    return <>{children}</>;
+    if (user && user.role !== "ADMIN") {
+      router.replace("/");
+    }
+  }, [user, isLoading, router, pathname, auth]);
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p>Checking permissions...</p>
+      </div>
+    );
+  }
+  if (!user || user?.role !== "ADMIN") {
+    return null; 
+  }
+
+  return <>{children}</>;
 }

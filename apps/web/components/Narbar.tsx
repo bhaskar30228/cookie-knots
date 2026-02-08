@@ -3,11 +3,14 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useAuth, useLogout } from '@/features/auth/hooks';
 
 export default function Navbar() {
+  const { data, isLoading } = useAuth()
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
+  const {mutate:logout}=useLogout();
+  const user = data?.user?.user ?? data?.user;
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
@@ -20,7 +23,6 @@ export default function Navbar() {
     { name: 'Shop', href: '/products' },
     { name: 'Collections', href: '/collections' },
     { name: 'About', href: '/about' },
-    // { name: 'Custom Orders', href: '/custom' },
     { name: 'Contact', href: '/contact' }
   ];
 
@@ -385,7 +387,7 @@ export default function Navbar() {
       <nav className={`navbar-container ${scrolled ? 'scrolled' : ''}`}>
         <div className="decorative-element"></div>
         <div className="decorative-element"></div>
-        
+
         <div className="navbar">
           <Link href="/" className="logo-section">
             <div className="logo-wrapper">
@@ -418,17 +420,39 @@ export default function Navbar() {
             <button className="icon-button" aria-label="Search">
               🔍
             </button>
-            <button className="icon-button" aria-label="Account">
-              👤
-            </button>
+
+            {!isLoading && user  ? (
+              <>
+                <Link href="/profile" className="icon-button" aria-label="Profile">
+                  👤
+                </Link>
+
+                <button
+                  className="cta-button"
+                  onClick={() => logout()}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="cta-button">
+                  Login
+                </Link>
+
+                <Link href="/register" className="cta-button">
+                  Sign Up
+                </Link>
+              </>
+            )}
+
             <button className="icon-button" aria-label="Shopping Cart">
               🛒
               <span className="cart-badge">3</span>
             </button>
-            <button className="cta-button">Start Creating</button>
           </div>
 
-          <button 
+          <button
             className={`menu-toggle ${mobileMenuOpen ? 'open' : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
@@ -444,8 +468,8 @@ export default function Navbar() {
         <ul className="mobile-nav-links">
           {navLinks.map((link, index) => (
             <li key={index}>
-              <Link 
-                href={link.href} 
+              <Link
+                href={link.href}
                 className="mobile-nav-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -462,7 +486,7 @@ export default function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div 
+        <div
           style={{
             position: 'fixed',
             inset: 0,

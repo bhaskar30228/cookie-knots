@@ -1,6 +1,6 @@
 import { PrismaClient } from "@mydb/db";
 import { AppError } from "../../errors/AppErrors";
-import { loginInput, registerInput } from "./loginSchema";
+import { loginInput, registerInput, updateProfileInput } from "./loginSchema";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { loginRepo, me } from "./login.repo";
@@ -44,4 +44,14 @@ export async function registerService(prisma: PrismaClient, input: registerInput
 export async function getMeService(prisma: PrismaClient, userId: string) {
     const user=await me.data(prisma,userId)
     return {message:"UserInfo found",user}
+}
+
+export async function updateMeService(prisma:PrismaClient,userId:string,data:updateProfileInput){
+    const user=await me.data(prisma,userId);
+    if(!user){
+        throw new AppError("User not found",404);
+    }
+    const updated=await me.update(prisma,userId,data)
+
+    return {message:"User Updated Successfully",updated}
 }
