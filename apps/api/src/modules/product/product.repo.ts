@@ -22,13 +22,6 @@ export const productRepo={
                 description: input.description,
                 price: input.price,
                 categoryId: input.categoryId,
-                images: {  
-                    create: input.images?.map((img) => ({
-                        url: img.url,
-                        altText: img.altText,
-                        order: img.order,
-                    })) || [],
-                },
             },
             include: { images: true },
         });

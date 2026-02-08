@@ -4,6 +4,7 @@ export const loginSchema = z.object({
     email: z.string().email(),
     password: z.string().min(6),
 });
+const RoleEnum = z.enum(["CUSTOMER", "ADMIN"]); 
 
 export type loginInput=z.infer<typeof loginSchema>;
 
@@ -12,5 +13,11 @@ export const registerSchema = loginSchema.extend({
   role: z.enum(["ADMIN", "CUSTOMER"]).optional(),
 });
 
-
 export type registerInput=z.infer<typeof registerSchema>;
+
+export const UpdateUserSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").optional(),
+  email: z.string().email("Invalid email address").optional(),
+});
+
+export type updateProfileInput=z.infer<typeof UpdateUserSchema>

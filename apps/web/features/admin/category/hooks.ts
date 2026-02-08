@@ -9,9 +9,11 @@ export function useCategories(queryParams?:CategoryQueryInput) {
   return useQuery({
     queryKey: ["categories",queryParams],
     queryFn: async () => {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/categories`);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/admin/category`,{
+        credentials:"include"
+      });
       if (!response.ok) throw new Error("Failed to fetch categories");
-      return response.json(); // Should return { categories: [...] }
+      return response.json();
     },
   });
 }

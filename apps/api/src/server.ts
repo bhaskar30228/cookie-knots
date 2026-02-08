@@ -41,7 +41,7 @@ export function buildServer() {
   // Routes
   app.register(loginRoutes, { prefix: "/api/v1/auth" });
   app.register(productRoutes, { prefix: "/api/v1" });
-  app.register(categoryRoutes, { prefix: "/api/v1" });
+  app.register(categoryRoutes, { prefix: "/api/v1/admin" });
   app.register(productRoutes, { prefix: "/api/v1/admin" });
   app.register(uploadImageRoutes, { prefix: "/api/v1/admin/images" });
   app.register(AddressRoutes,{ prefix: "/api/v1/auth" })

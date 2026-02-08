@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@mydb/db";
+import { updateProfileInput } from "./loginSchema";
 
 export const loginRepo={
     find: async (prisma: PrismaClient, input: {email:string}) => {
@@ -25,5 +26,23 @@ export const me={
         }
         },
     });
-    }
+    },
+    update: async (prisma: PrismaClient, userId: string, data: updateProfileInput) => {
+
+    return prisma.user.update({
+        where: { id: userId },
+        data: {
+            name:data.name,
+            email:data.email,
+        },
+        select:{
+            id:true,
+            name:true,
+            email:true,
+            role:true,
+            isEmailVerified:true,
+        }
+    });
 }
+}
+
