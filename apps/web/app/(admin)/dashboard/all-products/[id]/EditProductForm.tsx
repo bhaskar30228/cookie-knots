@@ -3,10 +3,19 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useUpdateProduct } from "@/features/product/hooks";
-import { UpdateProductInput, updateProductSchema } from "@practice/schemas";
+import { UpdateProductInput } from "@/features/admin/product/types";
+import { updateProductSchema } from "@/features/admin/product/schema";
 
+interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  isActive: boolean;
+  categoryId?: string;
+}
 interface EditProductProps {
-  initialData: any;
+  initialData: Product;
 }
 
 export default function EditProductForm({ initialData }: EditProductProps) {
@@ -17,7 +26,7 @@ export default function EditProductForm({ initialData }: EditProductProps) {
     handleSubmit,
     formState: { errors },
   } = useForm<UpdateProductInput>({
-    resolver: zodResolver(updateProductSchema.body),
+    resolver: zodResolver(updateProductSchema),
     defaultValues: {
       name: initialData.name,
       description: initialData.description,

@@ -1,5 +1,5 @@
 import { PrismaClient } from "@mydb/db";
-import { cloudinary } from "../../config/cloudinary";
+import { getCloudinary } from "../../config/cloudinary";
 import { createProductImage } from "./images.repo";
 import { MultipartFile } from "@fastify/multipart";
 
@@ -13,6 +13,7 @@ export async function uploadImageService(
   data: UploadImageInput
 ) {
   const uploadResult = await new Promise<any>((resolve, reject) => {
+    const cloudinary = getCloudinary();
     const cloudinaryStream = cloudinary.uploader.upload_stream(
       {
         folder: "products",

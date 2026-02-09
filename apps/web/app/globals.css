@@ -1,4 +1,2 @@
 /* app/globals.css */
 @import "tailwindcss";
-@import "tailwindcss/preflight";
-@import "tailwindcss/utilities";

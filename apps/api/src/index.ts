@@ -1,5 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { buildServer } from "./server";
+dotenv.config({ path: "apps/api/.env" });
 console.log("API DATABASE_URL =", process.env.DATABASE_URL);
 
 if (!process.env.JWT_SECRET) {

@@ -1,4 +1,4 @@
-import {CreateProductInput,UpdateProductInput} from './types';
+import { CreateProductInput, UpdateProductInput } from "../admin/product/types";
 
 export async function fetchProducts(queryParams?:Record<string,string|number|boolean>){
     const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
