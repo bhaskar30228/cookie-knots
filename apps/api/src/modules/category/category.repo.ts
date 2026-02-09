@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@mydb/db";
 import { CategoryQueryInput, CreateCategoryInput } from "./categorySchema";
 
 export const categoryRepo={
