@@ -30,7 +30,7 @@ export function buildServer() {
   });
   app.register(cors, {
     origin: ['http://localhost:3000',
-      'https://cookie-knots-web.vercel.app/'
+      'https://cookie-knots-web.vercel.app'
     ],
     
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
