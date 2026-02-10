@@ -29,7 +29,10 @@ export function buildServer() {
   secret: "boht bada secret",
   });
   app.register(cors, {
-    origin: 'http://localhost:3000',
+    origin: ['http://localhost:3000',
+      'https://cookie-knots-web.vercel.app/'
+    ],
+    
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type' ] ,
     credentials: true,             
