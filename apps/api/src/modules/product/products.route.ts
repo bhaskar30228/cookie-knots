@@ -69,13 +69,13 @@ export async function productRoutes(app: ZodFastifyInstance) {
                 createdAt: updatedData.createdAt.toISOString(),
                 updatedAt: updatedData.updatedAt.toISOString(),
             };
-        return reply.status(200).send({updatedProduct:serializedProducts});
+        return reply.status(200).send({updatedProduct:serializedProducts,message:updatedProduct.message});
     }
     )
 
     app.get("/products/:id",
     {
-        preHandler: [requireAuth],
+        preHandler: [requireAdmin],
         schema: {
             ...getProductByIdSchema,
             response: {
@@ -101,6 +101,6 @@ export async function productRoutes(app: ZodFastifyInstance) {
         return reply.status(200).send({ 
             product: serializedProduct,  
         });
-    }
+    },
 );
 }

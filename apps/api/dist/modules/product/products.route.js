@@ -58,10 +58,10 @@ async function productRoutes(app) {
             createdAt: updatedData.createdAt.toISOString(),
             updatedAt: updatedData.updatedAt.toISOString(),
         };
-        return reply.status(200).send({ updatedProduct: serializedProducts });
+        return reply.status(200).send({ updatedProduct: serializedProducts, message: updatedProduct.message });
     });
     app.get("/products/:id", {
-        preHandler: [requireAuth_1.requireAuth],
+        preHandler: [requireAdmin_1.requireAdmin],
         schema: {
             ...productsSchema_1.getProductByIdSchema,
             response: {

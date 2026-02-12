@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useUpdateProduct } from "@/features/product/hooks";
+import { useAdminUpdateProduct } from "@/features/admin/product/hooks"; // Ensure using the admin hook
 import { UpdateProductInput } from "@/features/admin/product/types";
 import { updateProductSchema } from "@/features/admin/product/schema";
 
@@ -14,12 +14,14 @@ interface Product {
   isActive: boolean;
   categoryId?: string;
 }
+
 interface EditProductProps {
   initialData: Product;
 }
 
 export default function EditProductForm({ initialData }: EditProductProps) {
-  const { mutate, isPending, isError: isMutateError, error: mutateError } = useUpdateProduct();
+  // Use the admin update hook you defined in your hooks file
+  const { mutate, isPending, isError: isMutateError, error: mutateError } = useAdminUpdateProduct();
 
   const {
     register,
@@ -66,6 +68,7 @@ export default function EditProductForm({ initialData }: EditProductProps) {
         {/* Form Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-[#3A3A3A]/10 p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            
             {/* Product Name */}
             <div>
               <label className="block text-sm font-semibold text-[#3A3A3A] mb-2" style={{ fontFamily: "'Quicksand', sans-serif" }}>
@@ -100,7 +103,7 @@ export default function EditProductForm({ initialData }: EditProductProps) {
                 />
               </div>
               <p className="text-xs text-[#3A3A3A]/50 mt-1.5">
-                Current: ${(initialData.price / 100).toFixed(2)}
+                Current: ₹{(initialData.price / 100).toFixed(2)}
               </p>
               {errors.price && (
                 <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
@@ -157,13 +160,13 @@ export default function EditProductForm({ initialData }: EditProductProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="flex-1 px-6 py-4 bg-gradient-to-br from-[#9CAF88] to-[#D4896C] text-white font-bold rounded-xl hover:shadow-lg hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all shadow-md"
+                className="flex-1 px-6 py-4 bg-gradient-to-br from-[#9CAF88] to-[#D4896C] text-white font-bold rounded-xl hover:shadow-lg hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md"
                 style={{ fontFamily: "'Quicksand', sans-serif" }}
               >
                 {isPending ? (
                   <span className="flex items-center justify-center gap-2">
-                    <span className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin" />
-                    Saving Changes...
+                    <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Saving...
                   </span>
                 ) : (
                   <span className="flex items-center justify-center gap-2">

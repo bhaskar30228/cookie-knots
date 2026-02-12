@@ -80,7 +80,7 @@ model ProductImage {
 model Address {
   id     String @id @default(uuid())
   userId String
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id],onDelete: Cascade)
 
   fullName   String
   phone      String
@@ -122,7 +122,7 @@ model Stock {
 model Order {
   id     String @id @default(uuid())
   userId String
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id],onDelete: Cascade)
 
   status      OrderStatus @default(PENDING)
   totalAmount Int // cents
@@ -156,7 +156,7 @@ model Payment {
 model AuditLog {
   id     String  @id @default(uuid())
   userId String?
-  user   User?   @relation(fields: [userId], references: [id])
+  user   User?   @relation(fields: [userId], references: [id],onDelete: Cascade)
 
   action   String // e.g. PRODUCT_CREATED, ORDER_CANCELLED
   entity   String
@@ -170,13 +170,14 @@ model AuditLog {
 model VerificationToken {
   id     String @id @default(uuid())
   userId String
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id],onDelete: Cascade)
 
   token     String   @unique
   type      String // EMAIL_VERIFY, RESET_PASSWORD
   expiresAt DateTime
 
   createdAt DateTime @default(now())
+
 }
 
 model OrderItem {

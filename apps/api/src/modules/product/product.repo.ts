@@ -22,7 +22,14 @@ export const productRepo={
                 description: input.description,
                 price: input.price,
                 categoryId: input.categoryId,
+                stock:{
+                    create:{
+                        quantity:input.stock || 0,
+                        reserved:0,
+                    }
+                }
             },
+
             include: { images: true },
         });
     }
@@ -30,28 +37,49 @@ export const productRepo={
     update:async (prisma:PrismaClient,id:string,updateData:UpdateProductInput)=>{
         const existing = await prisma.product.findUnique({
             where: { id: id },
+            include:{
+                stock:true
+            }
         });
         if (!existing) {
             throw new AppError("Product not found", 404);
         }
-        const hasChanges = Object.entries(updateData).some(
-            ([key, value]) => existing[key as keyof typeof existing] !== value
-        );
+        const hasChanges = Object.entries(updateData).some(([key, value]) => {
+        if (value === undefined) return false;
+
+        if (key === 'stock') {
+            return existing.stock?.quantity !== value;
+        }
+        if (key === 'reserved') {
+            return existing.stock?.reserved !== value;
+        }
+
+        return existing[key as keyof typeof existing] !== value;
+        });
+        const { stock, reserved, ...productFields } = updateData;
 
         if (!hasChanges) {
             throw new AppError("No changes detected", 400);
         }
         return await prisma.product.update({
             where:{id},
-            data:updateData,
-            include:{images:true}
+            data:{
+                ...productFields,
+                stock:(stock !==undefined ||reserved!==undefined)?{
+                    update:{
+                        quantity:stock,
+                        reserved:reserved
+                    }
+                }:undefined
+            },
+            include:{images:true,stock:true}
         })
     }
     ,
     get:async(prisma:PrismaClient,productId:string)=>{
         return await prisma.product.findUnique({
             where:{id:productId},
-            include: { images: true },
+            include: { images: true,stock: true},
         })
     }
 }

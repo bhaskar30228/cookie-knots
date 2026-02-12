@@ -13,7 +13,6 @@ async function getAllProductsService(prisma, query) {
         throw new AppErrors_1.AppError("No products found", 404);
     }
     return products;
-    ``;
 }
 async function createProductService(prisma, input) {
     const existing = await prisma.product.findUnique({

@@ -22,7 +22,7 @@ export async function fetchCategories(queryParams?:Record<string,string|number|b
 
 export async function createCategory(data:CreateCategoryInput) {
     const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
-    const response=await fetch(`${backendUrl}/category`,{
+    const response=await fetch(`${backendUrl}/admin/category`,{
         method:'POST',
         headers:{
             'Content-Type':'application/json',

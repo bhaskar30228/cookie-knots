@@ -6,8 +6,8 @@ export const createProductSchema = {
     slug: z.string().min(1, "Slug is required"),
     description: z.string().min(1, "Description is required"),
     price: z.number().int().positive("Price must be a positive integer"),
-    // This was the missing field causing your Prisma error
-    categoryId: z.string().uuid("Invalid Category ID format"), 
+    categoryId: z.string().uuid("Invalid Category ID format"),
+    stock:z.number().optional(), 
   }),
 };
 
@@ -18,6 +18,8 @@ export const updateProductSchema = {
     price: z.number().int().positive().optional(),
     isActive: z.boolean().optional(),
     categoryId: z.string().uuid().optional(),
+    stock:z.number().optional(),
+    reserved:z.number().optional(),
   }),
   params: z.object({
     id: z.string().uuid(),
@@ -76,6 +78,7 @@ export const CreateProductResponseSchema = z.object({
 
 export const UpdateProductResponseSchema = z.object({
   updatedProduct: ProductResponseSchema,
+  message:z.string(),
 });
 
 // Types

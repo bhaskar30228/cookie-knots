@@ -5,7 +5,7 @@ import Link from "next/link";
 import { 
   ShoppingBag, FolderTree, Package, IndianRupee, 
   PlusCircle, Image as ImageIcon, TrendingUp, 
-  Clock, ChevronRight, LayoutDashboard 
+  Clock, ChevronRight 
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -41,10 +41,10 @@ export default function DashboardPage() {
   ];
 
   const quickActions = [
-    { title: "Add Product", href: "/admin/dashboard/add-products", icon: <PlusCircle size={22} />, color: "text-[#7C9070]" },
-    { title: "Add Category", href: "/admin/dashboard/add-category", icon: <FolderTree size={22} />, color: "text-[#D1A084]" },
-    { title: "Upload Images", href: "/admin/dashboard/upload-image", icon: <ImageIcon size={22} />, color: "text-blue-500" },
-    { title: "View Orders", href: "/admin/dashboard/orders", icon: <Package size={22} />, color: "text-purple-500" },
+    { title: "Add Product", href: "/dashboard/add-products", icon: <PlusCircle size={22} />, color: "text-[#7C9070]" },
+    { title: "Add Category", href: "/dashboard/add-category", icon: <FolderTree size={22} />, color: "text-[#D1A084]" },
+    { title: "Upload Images", href: "/dashboard/upload-image", icon: <ImageIcon size={22} />, color: "text-blue-500" },
+    { title: "View Orders", href: "/dashboard/orders", icon: <Package size={22} />, color: "text-purple-500" },
   ];
 
   return (

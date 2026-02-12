@@ -96,7 +96,7 @@ export default function AdminSidebar() {
     <aside className="w-64 min-h-screen bg-white border-r border-gray-200 flex flex-col">
       {/* Logo/Brand */}
       <div className="h-16 px-6 flex items-center border-b border-gray-200">
-        <Link href="/admin/dashboard" className="flex items-center gap-3">
+        <Link href="/dashboard" className="flex items-center gap-3">
           <Image
             src="/Gemini_Generated_Image_mzx9lqmzx9lqmzx9.png"
             alt="Cookie Knots"

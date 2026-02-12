@@ -48,9 +48,9 @@ export default function AddProductsPage() {
                 disabled={isLoadingCats}
               >
                 <option value="">Select a category</option>
-                {categoriesData?.categories?.map((cat:{ id: string; name: string }) => (
+                {categoriesData?.categories?.map((cat:{ id: string; name: string,slug:string }) => (
                   <option key={cat.id} value={cat.id}>
-                    {cat.name}
+                    {cat.slug}
                   </option>
                 ))}
               </select>

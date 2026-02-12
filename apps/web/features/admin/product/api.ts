@@ -38,11 +38,12 @@ export async function createProduct(data:CreateProductInput){
 
 export async function updateProduct(productId:string,data:UpdateProductInput){
     const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
-    const response=await fetch(`${backendUrl}/products/${productId}`,{
+    const response=await fetch(`${backendUrl}/admin/products/${productId}`,{
         method:'PUT',
         headers:{
             'Content-Type':'application/json',
         },
+        credentials:"include",
         body:JSON.stringify(data),
     });
     if(!response.ok){
@@ -53,8 +54,8 @@ export async function updateProduct(productId:string,data:UpdateProductInput){
 
 export async function getProductById(productId:string){
     const backendUrl=process.env.NEXT_PUBLIC_BACKEND_URL;
-    const response=await fetch(`${backendUrl}/products/${productId}`,{
-        credentials:"include"
+    const response=await fetch(`${backendUrl}/admin/products/${productId}`,{
+        credentials:"include",
     });
     if(!response.ok){
         throw new Error('Failed to fetch product');

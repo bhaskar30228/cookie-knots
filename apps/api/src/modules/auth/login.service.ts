@@ -4,6 +4,8 @@ import { loginInput, registerInput, updateProfileInput } from "./loginSchema";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { loginRepo, me } from "./login.repo";
+import { mailQueue } from "../../lib/mail.queue";
+import { email } from "zod";
 
 export async function loginService(prisma: PrismaClient, input: loginInput) {
     const user =await loginRepo.find(prisma, {email:input.email});
@@ -30,15 +32,32 @@ export async function registerService(prisma: PrismaClient, input: registerInput
         
     } 
     const hashedPassword=await bcrypt.hash(input.password,10);
+    const otp=Math.floor(100000+Math.random()*900000).toString();
     const newUser=await prisma.user.create({
         data:{
             email:input.email,
             password:hashedPassword,
             name:input.name,
             role:input.role||"CUSTOMER",
+            isEmailVerified:false
         }
     });
-    return {message:"Registration successful",userId:newUser.id};
+    await prisma.verificationToken.create({
+        data:{
+            userId:newUser.id,
+            token:otp,
+            type:"EMAIL_VERIFY",
+            expiresAt:new Date(Date.now() +15*60*1000)
+        }
+    });
+
+    await mailQueue.add('send-otp',{email:input.email,otp})
+
+    await mailQueue.add('cleaning-unverified',
+        { userId:newUser.id},
+        {delay:15*60*1000}
+    )
+    return { message: "Registration initiated. Please verify your email.", userId: newUser.id };
 }
 
 export async function getMeService(prisma: PrismaClient, userId: string) {
@@ -54,4 +73,23 @@ export async function updateMeService(prisma:PrismaClient,userId:string,data:upd
     const updated=await me.update(prisma,userId,data)
 
     return {message:"User Updated Successfully",updated}
+}
+
+
+
+export async function verifyOtpService(prisma: PrismaClient, userId: string, otp: string) {
+  const tokenRecord = await prisma.verificationToken.findFirst({
+    where: { userId, token: otp, type: "EMAIL_VERIFY" }
+  });
+
+  if (!tokenRecord || tokenRecord.expiresAt < new Date()) {
+    throw new AppError("Invalid or expired OTP", 400);
+  }
+
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { isEmailVerified: true } }),
+    prisma.verificationToken.delete({ where: { id: tokenRecord.id } })
+  ]);
+
+  return { message: "Verification successful" };
 }

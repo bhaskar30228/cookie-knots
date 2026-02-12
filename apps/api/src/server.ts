@@ -12,6 +12,8 @@ import { categoryRoutes } from "./modules/category/category.route";
 import multipart from "@fastify/multipart";
 import { uploadImageRoutes } from "./modules/images/images.route";
 import { AddressRoutes } from "./modules/address/address.route";
+import { mailWorker } from "./lib/mail.queue";
+import rateLimit from '@fastify/rate-limit';
 
 export function buildServer() {
   const app = Fastify({ logger: true })
@@ -23,6 +25,10 @@ export function buildServer() {
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB max
   },
+  });
+
+  app.register(rateLimit, {
+    global: false 
   });
 
   app.register(cookie, {
@@ -37,6 +43,9 @@ export function buildServer() {
     allowedHeaders: ['Content-Type' ] ,
     credentials: true,             
   });
+  app.addHook('onReady', async () => {
+    app.log.info("BullMQ Worker is ready and listening for jobs");
+  });
   // Plugins
   app.register(prismaPlugin);
   app.register(authPlugin);
@@ -49,7 +58,9 @@ export function buildServer() {
   app.register(uploadImageRoutes, { prefix: "/api/v1/admin/images" });
   app.register(AddressRoutes,{ prefix: "/api/v1/auth" })
   
-
+  app.addHook("onClose", async () => {
+    await mailWorker.close();
+  });
 app.setErrorHandler((error, request, reply) => {
   if (error instanceof AppError) {
     return reply.status(error.statusCode).send({
