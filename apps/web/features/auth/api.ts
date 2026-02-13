@@ -1,4 +1,4 @@
-import { updateProfileInput } from "./type";
+import { updateProfileInput, VerifyUserInput } from "./type";
 import { AddressInput, LoginInput, RegisterInput } from "./type";
 
 export async function signIn(data: LoginInput) {
@@ -98,4 +98,24 @@ export async function updateUser(data:updateProfileInput){
     throw new Error(errorData.message);
   }
   return response.json();
+}
+
+
+export async function verifyUser(data:VerifyUserInput){
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const response=await fetch(`${backendUrl}/auth/verify-otp`,{
+    method:"POST",
+    headers:{
+      "COntent-type":"application/json"
+    },
+    body:JSON.stringify(data),
+    credentials:"include"
+  })
+
+  if(!response.ok){
+    const errorData=await response.json()
+    throw new Error(errorData.message)
+  }
+  const result = await response.json();
+  return result.message;
 }

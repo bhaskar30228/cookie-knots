@@ -50,7 +50,7 @@ async function registerService(prisma, input) {
         }
     });
     await mail_queue_1.mailQueue.add('send-otp', { email: input.email, otp });
-    await mail_queue_1.mailQueue.add('cleaning-unverified', { userId: newUser.id }, { delay: 15 * 60 * 1000 });
+    await mail_queue_1.mailQueue.add('cleaning-unverified', { userId: newUser.id }, { delay: 2 * 60 * 1000 });
     return { message: "Registration initiated. Please verify your email.", userId: newUser.id };
 }
 async function getMeService(prisma, userId) {

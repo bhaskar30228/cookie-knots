@@ -30,7 +30,14 @@ function buildServer() {
         },
     });
     app.register(rate_limit_1.default, {
-        global: false
+        global: false,
+        errorResponseBuilder: (request, context) => {
+            return {
+                statusCode: 429,
+                error: "Too Many Requests",
+                message: `You are doing that too much. Please try again in ${context.after}.`
+            };
+        }
     });
     app.register(cookie_1.default, {
         secret: "boht bada secret",
@@ -62,6 +69,11 @@ function buildServer() {
     app.setErrorHandler((error, request, reply) => {
         if (error instanceof AppErrors_1.AppError) {
             return reply.status(error.statusCode).send({
+                message: error.message,
+            });
+        }
+        if (error.statusCode === 429) {
+            return reply.status(429).send({
                 message: error.message,
             });
         }

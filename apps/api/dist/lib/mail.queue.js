@@ -9,7 +9,6 @@ const bullmq_1 = require("bullmq");
 const nodemailer_1 = __importDefault(require("nodemailer"));
 const db_1 = require("@mydb/db");
 const prisma = (0, db_1.getPrismaClient)();
-// 1. Create the Transporter using Gmail
 const transporter = nodemailer_1.default.createTransport({
     service: "gmail",
     auth: {
@@ -20,7 +19,7 @@ const transporter = nodemailer_1.default.createTransport({
 const connection = { host: '127.0.0.1', port: 6379 };
 exports.mailQueue = new bullmq_1.Queue('mail-queue', { connection });
 exports.mailWorker = new bullmq_1.Worker('mail-queue', async (job) => {
-    console.log(`👷 Worker processing job: ${job.name}`);
+    console.log(`Worker processing job: ${job.name}`);
     if (job.name === 'send-otp') {
         const { email, otp } = job.data;
         try {
@@ -30,10 +29,10 @@ exports.mailWorker = new bullmq_1.Worker('mail-queue', async (job) => {
                 subject: "Verify your email",
                 html: `<strong>Your OTP is: ${otp}</strong>. It expires in 15 minutes.`,
             });
-            console.log(`✅ Email sent to ${email}`);
+            console.log(`Email sent to ${email}`);
         }
         catch (error) {
-            console.error("❌ Nodemailer Error:", error);
+            console.error(" Nodemailer Error:", error);
         }
     }
     if (job.name === 'cleaning-unverified') {

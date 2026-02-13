@@ -55,7 +55,7 @@ export async function registerService(prisma: PrismaClient, input: registerInput
 
     await mailQueue.add('cleaning-unverified',
         { userId:newUser.id},
-        {delay:15*60*1000}
+        {delay:2*60*1000}
     )
     return { message: "Registration initiated. Please verify your email.", userId: newUser.id };
 }

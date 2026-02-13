@@ -4,8 +4,6 @@ import nodemailer from "nodemailer";
 import { getPrismaClient } from "@mydb/db";
 
 const prisma = getPrismaClient();
-
-// 1. Create the Transporter using Gmail
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -18,7 +16,7 @@ const connection = { host: '127.0.0.1', port: 6379 };
 export const mailQueue = new Queue('mail-queue', { connection });
 
 export const mailWorker = new Worker('mail-queue', async (job) => {
-  console.log(`👷 Worker processing job: ${job.name}`);
+  console.log(`Worker processing job: ${job.name}`);
 
   if (job.name === 'send-otp') {
     const { email, otp } = job.data;
@@ -30,9 +28,9 @@ export const mailWorker = new Worker('mail-queue', async (job) => {
         subject: "Verify your email",
         html: `<strong>Your OTP is: ${otp}</strong>. It expires in 15 minutes.`,
       });
-      console.log(`✅ Email sent to ${email}`);
+      console.log(`Email sent to ${email}`);
     } catch (error) {
-      console.error("❌ Nodemailer Error:", error);
+      console.error(" Nodemailer Error:", error);
     }
   }
 
