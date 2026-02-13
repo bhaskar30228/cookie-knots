@@ -43,7 +43,7 @@ export default function AllProductsPage() {
         subtitle={`${data?.products?.length || 0} total entries found`}
         actions={
           <Link
-            href="/admin/dashboard/add-products"
+            href="/dashboard/add-products"
             className="px-6 py-3 bg-[#D1A084] text-white font-bold rounded-full hover:bg-[#C28E72] shadow-lg shadow-[#D1A084]/20 transition-all flex items-center gap-2 text-sm"
           >
             <Plus size={18} />
@@ -121,7 +121,7 @@ export default function AllProductsPage() {
 
                       <td className="px-8 py-5">
                         <p className="font-bold text-[#2C362B] text-base">
-                          ₹{(product.price / 100).toLocaleString('en-IN')}
+                          ₹{(product.price).toLocaleString('en-IN')}
                         </p>
                       </td>
 
@@ -153,7 +153,7 @@ export default function AllProductsPage() {
                       <td className="px-8 py-5 text-right">
                         <div className="flex items-center justify-end gap-3">
                           <Link
-                            href={`/admin/dashboard/all-products/${product.id}`}
+                            href={`/dashboard/all-products/${product.id}`}
                             className="p-3 bg-[#F9F7F2] text-[#7C9070] hover:bg-[#7C9070] hover:text-white rounded-xl transition-all shadow-sm"
                             title="Edit Product"
                           >
@@ -207,7 +207,7 @@ export default function AllProductsPage() {
             <h3 className="text-2xl font-serif font-bold text-[#2C362B] mb-2">Your collection is empty</h3>
             <p className="text-[#8C7E6A] mb-8 italic">Time to start weaving some magic!</p>
             <Link
-              href="/admin/dashboard/add-products"
+              href="/dashboard/add-products"
               className="inline-flex items-center gap-2 px-8 py-4 bg-[#D1A084] text-white font-bold rounded-full hover:bg-[#C28E72] shadow-xl shadow-[#D1A084]/20 transition-all"
             >
               <Plus size={20} />

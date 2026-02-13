@@ -11,6 +11,8 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
 
   const user = auth?.user?.user;
 
+  console.log(user)
+
   useEffect(() => {
     if (isLoading) return;
     if (!isLoading && !auth) {

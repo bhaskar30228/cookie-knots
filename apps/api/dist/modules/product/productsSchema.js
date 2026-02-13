@@ -8,8 +8,8 @@ exports.createProductSchema = {
         slug: zod_1.z.string().min(1, "Slug is required"),
         description: zod_1.z.string().min(1, "Description is required"),
         price: zod_1.z.number().int().positive("Price must be a positive integer"),
-        // This was the missing field causing your Prisma error
         categoryId: zod_1.z.string().uuid("Invalid Category ID format"),
+        stock: zod_1.z.number().optional(),
     }),
 };
 exports.updateProductSchema = {
@@ -19,6 +19,8 @@ exports.updateProductSchema = {
         price: zod_1.z.number().int().positive().optional(),
         isActive: zod_1.z.boolean().optional(),
         categoryId: zod_1.z.string().uuid().optional(),
+        stock: zod_1.z.number().optional(),
+        reserved: zod_1.z.number().optional(),
     }),
     params: zod_1.z.object({
         id: zod_1.z.string().uuid(),
@@ -68,4 +70,5 @@ exports.CreateProductResponseSchema = zod_1.z.object({
 });
 exports.UpdateProductResponseSchema = zod_1.z.object({
     updatedProduct: exports.ProductResponseSchema,
+    message: zod_1.z.string(),
 });

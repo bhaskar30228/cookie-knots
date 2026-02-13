@@ -5,6 +5,20 @@ const requireAuth_1 = require("../../guards/requireAuth");
 const login_service_1 = require("./login.service");
 const loginSchema_1 = require("./loginSchema");
 async function loginRoutes(app) {
+    app.post("/verify-otp", {
+        config: {
+            rateLimit: { max: 5, timeWindow: '1 minute',
+                errorResponseBuilder: () => ({
+                    statusCode: 429,
+                    message: "Too many failed attempts. Please wait a minute before trying again."
+                })
+            },
+        }
+    }, async (request, reply) => {
+        const { userId, otp } = request.body;
+        const result = await (0, login_service_1.verifyOtpService)(app.prisma, userId, otp);
+        return reply.status(200).send({ message: result });
+    });
     app.post("/login", {
         schema: {
             body: loginSchema_1.loginSchema

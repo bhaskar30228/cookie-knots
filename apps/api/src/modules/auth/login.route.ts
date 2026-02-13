@@ -1,10 +1,24 @@
-import { request } from "node:http";
 import { requireAuth } from "../../guards/requireAuth";
 import { ZodFastifyInstance } from "../../types/fastify";
-import { getMeService, loginService, registerService, updateMeService } from "./login.service";
+import { getMeService, loginService, registerService, updateMeService, verifyOtpService } from "./login.service";
 import { loginSchema, registerSchema, UpdateUserSchema } from "./loginSchema";
 
 export async function loginRoutes(app: ZodFastifyInstance) {
+
+  app.post("/verify-otp", {
+    config: {
+      rateLimit: { max: 5, timeWindow: '1 minute',
+        errorResponseBuilder: () => ({
+        statusCode: 429,
+        message: "Too many failed attempts. Please wait a minute before trying again."
+      })
+       },
+    }
+  }, async (request, reply) => {
+    const { userId, otp } = request.body as { userId: string, otp: string };
+    const result = await verifyOtpService(app.prisma, userId, otp);
+    return reply.status(200).send({message:result});
+  });
   app.post(
     "/login",
     {

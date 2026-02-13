@@ -8,6 +8,7 @@ export default function ProductList() {
     const [page, setPage] = useState(1);
     const limit = 10;
     const { data, isLoading } = useProducts({ page, limit });
+    console.log(data.products,"abcdakfagag")
 
     if (isLoading) {
         return (
@@ -70,7 +71,7 @@ export default function ProductList() {
                                                 {product.category?.name || 'Handmade'}
                                             </span>
                                             <span className="text-lg font-black text-gray-800">
-                                                ${(product.price / 100).toFixed(2)}
+                                                ₹{(product.price ).toFixed(2)}
                                             </span>
                                         </div>
                                         
