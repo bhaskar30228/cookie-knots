@@ -1,6 +1,6 @@
 "use client"
 
-import { useAuth, UseRegister } from "@/features/auth/hooks";
+import { useAuth, UseRegister, useVerifyOpt } from "@/features/auth/hooks";
 import { RegisterSchema } from "@/features/auth/schema";
 import { RegisterInput } from "@/features/auth/type";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,7 +10,6 @@ import { useForm } from "react-hook-form";
 import { Mail, Loader2, Sparkles, ArrowRight, Scissors, X } from "lucide-react";
 import Link from "next/link";
 import OtpInput from "@/components/auth/OtpInput"; // Assuming you created this earlier
-import { useVerifyUser } from "@/features/auth/hooks"; // Import your verify hook
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -21,7 +20,7 @@ export default function RegisterPage() {
     const [userId, setUserId] = useState<string | null>(null);
 
     const { mutate: registerMutate, isPending: isRegistering } = UseRegister();
-    const { mutate: verifyMutate, isPending: isVerifying } = useVerifyUser();
+    const { mutate: verifyMutate, isPending: isVerifying } = useVerifyOpt();
 
     const {
         register,

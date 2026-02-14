@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AddressInput, LoginInput, RegisterInput, VerifyUserInput } from "./type";
-import { getMe, logout, signIn, register, address, updateUser, verifyUser } from "./api";
+import { getMe, logout, signIn, register, address, updateUser, verifyOpt, VerifyUser } from "./api";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "./error";
@@ -24,7 +24,6 @@ export function useLogin() {
             console.error("Login failed:", error.message);
         }
     });
-
 }
 
 export function useAuth() {
@@ -95,13 +94,26 @@ export function useUpdateUser() {
 
 
 
-export function useVerifyUser(){
+export function useVerifyOpt(){
     const router=useRouter()
     return useMutation({
-        mutationFn:(data:VerifyUserInput)=> verifyUser(data),
+        mutationFn:(data:VerifyUserInput)=> verifyOpt(data),
         onSuccess:(data)=>{
-            toast.success(data)
+            toast.success(data.message)
             router.push("/login")
+        },
+        onError:(error)=>{
+            toast.error(error.message)
+        }
+    })
+}
+
+
+export function useVerifyUser(){
+    return useMutation({
+        mutationFn:(id:string)=>VerifyUser(id),
+        onSuccess:(data)=>{
+            toast.success(data.message)
         },
         onError:(error)=>{
             toast.error(error.message)

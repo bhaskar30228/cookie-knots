@@ -1,16 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState ,useEffect} from "react"
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth, useLogout } from '@/features/auth/hooks';
 
 export default function Navbar() {
-  const { data, isLoading } = useAuth()
+  const { data, isLoading } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const {mutate:logout}=useLogout();
+  const { mutate: logout } = useLogout();
   const user = data?.user?.user ?? data?.user;
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
@@ -28,472 +29,119 @@ export default function Navbar() {
 
   return (
     <>
-      <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Quicksand:wght@400;500;600&display=swap');
-        
-        :root {
-          --cream: #FFF8F0;
-          --terracotta: #D4896C;
-          --sage: #9CAF88;
-          --clay: #C69C7B;
-          --charcoal: #3A3A3A;
-          --warm-white: #FFFBF7;
-        }
+      <nav className={`sticky top-0 left-0 right-0 z-[1000] transition-all duration-400 ${scrolled ? 'bg-[#FFF8F0]/95 backdrop-blur-xl shadow-lg' : ''}`}>
+        {/* Decorative Elements */}
+        <div className="absolute w-30 h-30 rounded-full bg-gradient-to-r from-[#9CAF88] to-transparent opacity-[0.06] -top-10 right-[10%] pointer-events-none animate-[float_20s_ease-in-out_infinite]"></div>
+        <div className="absolute w-30 h-30 rounded-full bg-gradient-to-r from-[#D4896C] to-transparent opacity-[0.06] -bottom-15 left-[15%] pointer-events-none animate-[float_20s_ease-in-out_infinite] [animation-delay:5s]"></div>
 
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-        }
-
-        body {
-          background: var(--cream);
-          font-family: 'Quicksand', sans-serif;
-        }
-
-        .navbar-container {
-          position: sticky;
-          top: 0;
-          left: 0;
-          right: 0;
-          z-index: 1000;
-          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .navbar-container.scrolled {
-          background: rgba(255, 248, 240, 0.95);
-          backdrop-filter: blur(12px);
-          box-shadow: 0 4px 24px rgba(58, 58, 58, 0.08);
-        }
-
-        .navbar {
-          max-width: 1400px;
-          margin: 0 auto;
-          padding: 1.5rem 2rem;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          transition: padding 0.3s ease;
-        }
-
-        .navbar-container.scrolled .navbar {
-          padding: 1rem 2rem;
-        }
-
-        .logo-section {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          text-decoration: none;
-          position: relative;
-          z-index: 10;
-        }
-
-        .logo-wrapper {
-          position: relative;
-          width: 50px;
-          height: 50px;
-          transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .logo-section:hover .logo-wrapper {
-          transform: rotate(5deg) scale(1.05);
-        }
-
-        .logo-background {
-          position: absolute;
-          inset: -4px;
-          background: linear-gradient(135deg, var(--terracotta), var(--clay));
-          border-radius: 50%;
-          opacity: 0.15;
-          filter: blur(8px);
-          transition: opacity 0.3s ease;
-        }
-
-        .logo-section:hover .logo-background {
-          opacity: 0.25;
-        }
-
-        .brand-name {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.75rem;
-          font-weight: 700;
-          color: var(--charcoal);
-          letter-spacing: 0.02em;
-          position: relative;
-        }
-
-        .brand-tagline {
-          font-family: 'Quicksand', sans-serif;
-          font-size: 0.7rem;
-          color: var(--terracotta);
-          letter-spacing: 0.15em;
-          text-transform: uppercase;
-          margin-top: -4px;
-          font-weight: 500;
-        }
-
-        .nav-links {
-          display: flex;
-          gap: 2.5rem;
-          align-items: center;
-          list-style: none;
-        }
-
-        .nav-link {
-          position: relative;
-          font-family: 'Quicksand', sans-serif;
-          font-size: 0.95rem;
-          font-weight: 500;
-          color: var(--charcoal);
-          text-decoration: none;
-          padding: 0.5rem 0;
-          transition: color 0.3s ease;
-          letter-spacing: 0.02em;
-        }
-
-        .nav-link::after {
-          content: '';
-          position: absolute;
-          bottom: 0;
-          left: 50%;
-          width: 0;
-          height: 2px;
-          background: linear-gradient(90deg, var(--terracotta), var(--sage));
-          transform: translateX(-50%);
-          transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .nav-link:hover {
-          color: var(--terracotta);
-        }
-
-        .nav-link:hover::after {
-          width: 100%;
-        }
-
-        .nav-actions {
-          display: flex;
-          align-items: center;
-          gap: 1.5rem;
-        }
-
-        .icon-button {
-          position: relative;
-          background: none;
-          border: none;
-          cursor: pointer;
-          padding: 0.5rem;
-          color: var(--charcoal);
-          transition: all 0.3s ease;
-          font-size: 1.3rem;
-        }
-
-        .icon-button:hover {
-          color: var(--terracotta);
-          transform: translateY(-2px);
-        }
-
-        .cart-badge {
-          position: absolute;
-          top: 0;
-          right: 0;
-          background: var(--terracotta);
-          color: white;
-          font-size: 0.65rem;
-          font-weight: 600;
-          padding: 0.15rem 0.4rem;
-          border-radius: 10px;
-          font-family: 'Quicksand', sans-serif;
-        }
-
-        .cta-button {
-          background: linear-gradient(135deg, var(--terracotta), var(--clay));
-          color: white;
-          border: none;
-          padding: 0.75rem 1.75rem;
-          border-radius: 50px;
-          font-family: 'Quicksand', sans-serif;
-          font-weight: 600;
-          font-size: 0.9rem;
-          cursor: pointer;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: 0 4px 12px rgba(212, 137, 108, 0.25);
-          letter-spacing: 0.02em;
-        }
-
-        .cta-button:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(212, 137, 108, 0.35);
-        }
-
-        .menu-toggle {
-          display: none;
-          flex-direction: column;
-          gap: 6px;
-          background: none;
-          border: none;
-          cursor: pointer;
-          padding: 0.5rem;
-          z-index: 1001;
-        }
-
-        .menu-toggle span {
-          width: 26px;
-          height: 2px;
-          background: var(--charcoal);
-          transition: all 0.3s ease;
-          border-radius: 2px;
-        }
-
-        .menu-toggle.open span:nth-child(1) {
-          transform: rotate(45deg) translate(8px, 8px);
-        }
-
-        .menu-toggle.open span:nth-child(2) {
-          opacity: 0;
-        }
-
-        .menu-toggle.open span:nth-child(3) {
-          transform: rotate(-45deg) translate(7px, -7px);
-        }
-
-        .mobile-menu {
-          position: fixed;
-          top: 0;
-          right: -100%;
-          width: 100%;
-          max-width: 400px;
-          height: 100vh;
-          background: var(--warm-white);
-          padding: 6rem 2rem 2rem;
-          transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: -4px 0 24px rgba(58, 58, 58, 0.1);
-          overflow-y: auto;
-        }
-
-        .mobile-menu.open {
-          right: 0;
-        }
-
-        .mobile-nav-links {
-          display: flex;
-          flex-direction: column;
-          gap: 0;
-          list-style: none;
-          margin-bottom: 2rem;
-        }
-
-        .mobile-nav-link {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: 1.75rem;
-          font-weight: 600;
-          color: var(--charcoal);
-          text-decoration: none;
-          padding: 1rem 0;
-          border-bottom: 1px solid rgba(58, 58, 58, 0.08);
-          transition: all 0.3s ease;
-          letter-spacing: 0.01em;
-        }
-
-        .mobile-nav-link:hover {
-          color: var(--terracotta);
-          padding-left: 1rem;
-        }
-
-        .mobile-actions {
-          display: flex;
-          flex-direction: column;
-          gap: 1rem;
-          margin-top: 2rem;
-        }
-
-        .decorative-element {
-          position: absolute;
-          width: 120px;
-          height: 120px;
-          border-radius: 50%;
-          background: radial-gradient(circle, var(--sage), transparent);
-          opacity: 0.06;
-          pointer-events: none;
-          animation: float 20s ease-in-out infinite;
-        }
-
-        .decorative-element:nth-child(1) {
-          top: -40px;
-          right: 10%;
-          animation-delay: 0s;
-        }
-
-        .decorative-element:nth-child(2) {
-          bottom: -60px;
-          left: 15%;
-          animation-delay: 5s;
-          background: radial-gradient(circle, var(--terracotta), transparent);
-        }
-
-        @keyframes float {
-          0%, 100% { transform: translateY(0) scale(1); }
-          50% { transform: translateY(-20px) scale(1.1); }
-        }
-
-        @media (max-width: 968px) {
-          .nav-links {
-            display: none;
-          }
-
-          .nav-actions .cta-button {
-            display: none;
-          }
-
-          .menu-toggle {
-            display: flex;
-          }
-
-          .navbar {
-            padding: 1.25rem 1.5rem;
-          }
-
-          .brand-name {
-            font-size: 1.5rem;
-          }
-
-          .logo-wrapper {
-            width: 45px;
-            height: 45px;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .navbar {
-            padding: 1rem 1rem;
-          }
-
-          .brand-name {
-            font-size: 1.35rem;
-          }
-
-          .brand-tagline {
-            font-size: 0.6rem;
-          }
-
-          .logo-wrapper {
-            width: 40px;
-            height: 40px;
-          }
-        }
-      `}</style>
-
-      <nav className={`navbar-container ${scrolled ? 'scrolled' : ''}`}>
-        <div className="decorative-element"></div>
-        <div className="decorative-element"></div>
-
-        <div className="navbar">
-          <Link href="/" className="logo-section">
-            <div className="logo-wrapper">
-              <div className="logo-background"></div>
+        <div className={`max-w-7xl mx-auto px-8 transition-all duration-300 ${scrolled ? 'py-4' : 'py-6'} flex items-center justify-between`}>
+          {/* Logo Section */}
+          <Link href="/" className="flex items-center gap-4 relative z-10 group">
+            <div className="relative w-12 h-12 transition-transform duration-400 group-hover:rotate-6 group-hover:scale-105">
+              <div className="absolute inset-[-4px] bg-gradient-to-br from-[#D4896C] to-[#C69C7B] rounded-full opacity-15 blur-md transition-opacity group-hover:opacity-25"></div>
               <Image
                 src="/Gemini_Generated_Image_mzx9lqmzx9lqmzx9.png"
                 alt="Cookie Knots Logo"
-                width={50}
-                height={50}
-                style={{ position: 'relative', zIndex: 1, borderRadius: '50%' }}
+                width={48}
+                height={48}
+                className="relative z-10 rounded-full"
               />
             </div>
             <div>
-              <div className="brand-name">Cookie Knots</div>
-              <div className="brand-tagline">Handcrafted with Love</div>
+              <div className="font-cormorant text-2xl font-bold text-[#3A3A3A] tracking-tight">
+                Cookie Knots
+              </div>
+              <div className="font-quicksand text-[0.65rem] text-[#D4896C] uppercase tracking-[0.15em] font-medium -mt-1">
+                Handcrafted with Love
+              </div>
             </div>
           </Link>
 
-          <ul className="nav-links">
+          {/* Desktop Navigation Links */}
+          <ul className="hidden lg:flex items-center gap-10">
             {navLinks.map((link, index) => (
               <li key={index}>
-                <Link href={link.href} className="nav-link">
+                <Link
+                  href={link.href}
+                  className="relative font-quicksand text-sm font-medium text-[#3A3A3A] py-2 transition-colors hover:text-[#D4896C] after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-[#D4896C] after:to-[#9CAF88] after:-translate-x-1/2 after:transition-all after:duration-400 hover:after:w-full"
+                >
                   {link.name}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="nav-actions">
-            <button className="icon-button" aria-label="Search">
+          {/* Desktop Actions */}
+          <div className="hidden lg:flex items-center gap-6">
+            <button className="relative p-2 text-[#3A3A3A] text-xl transition-all hover:text-[#D4896C] hover:-translate-y-0.5" aria-label="Search">
               🔍
             </button>
 
-            {!isLoading && user  ? (
+            {!isLoading && user ? (
               <>
-                <Link href="/profile" className="icon-button" aria-label="Profile">
+                <Link href="/profile" className="relative p-2 text-[#3A3A3A] text-xl transition-all hover:text-[#D4896C] hover:-translate-y-0.5" aria-label="Profile">
                   👤
                 </Link>
-
                 <button
-                  className="cta-button"
                   onClick={() => logout()}
+                  className="bg-gradient-to-r from-[#D4896C] to-[#C69C7B] text-white px-7 py-3 rounded-full font-quicksand font-semibold text-sm transition-all hover:-translate-y-0.5 hover:shadow-lg shadow-[#D4896C]/25"
                 >
                   Logout
                 </button>
               </>
             ) : (
               <>
-                <Link href="/login" className="cta-button">
+                <Link href="/login" className="bg-gradient-to-r from-[#D4896C] to-[#C69C7B] text-white px-7 py-3 rounded-full font-quicksand font-semibold text-sm transition-all hover:-translate-y-0.5 hover:shadow-lg shadow-[#D4896C]/25">
                   Login
-                </Link>
-
-                <Link href="/register" className="cta-button">
-                  Sign Up
                 </Link>
               </>
             )}
 
-            <button className="icon-button" aria-label="Shopping Cart">
+            <button className="relative p-2 text-[#3A3A3A] text-xl transition-all hover:text-[#D4896C] hover:-translate-y-0.5" aria-label="Shopping Cart">
               🛒
-              <span className="cart-badge">3</span>
+              <span className="absolute top-0 right-0 bg-[#D4896C] text-white text-[0.65rem] font-semibold px-1.5 py-0.5 rounded-full font-quicksand">3</span>
             </button>
           </div>
 
+          {/* Mobile Menu Toggle */}
           <button
-            className={`menu-toggle ${mobileMenuOpen ? 'open' : ''}`}
+            className={`lg:hidden flex flex-col gap-1.5 p-2 z-[1001] ${mobileMenuOpen ? 'open' : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
-            <span></span>
-            <span></span>
-            <span></span>
+            <span className={`w-6 h-0.5 bg-[#3A3A3A] rounded transition-all ${mobileMenuOpen ? 'rotate-45 translate-y-2' : ''}`}></span>
+            <span className={`w-6 h-0.5 bg-[#3A3A3A] rounded transition-all ${mobileMenuOpen ? 'opacity-0' : ''}`}></span>
+            <span className={`w-6 h-0.5 bg-[#3A3A3A] rounded transition-all ${mobileMenuOpen ? '-rotate-45 -translate-y-2' : ''}`}></span>
           </button>
         </div>
       </nav>
 
-      <div className={`mobile-menu ${mobileMenuOpen ? 'open' : ''}`}>
-        <ul className="mobile-nav-links">
+      {/* Mobile Menu */}
+      <div className={`fixed top-0 ${mobileMenuOpen ? 'right-0' : '-right-full'} w-full max-w-sm h-screen bg-[#FFFBF7] pt-24 px-8 pb-8 transition-all duration-400 shadow-2xl overflow-y-auto z-[1000]`}>
+        <ul className="flex flex-col gap-0 mb-8">
           {navLinks.map((link, index) => (
             <li key={index}>
               <Link
                 href={link.href}
-                className="mobile-nav-link"
                 onClick={() => setMobileMenuOpen(false)}
+                className="font-cormorant text-3xl font-semibold text-[#3A3A3A] py-4 border-b border-[#3A3A3A]/8 block transition-all hover:text-[#D4896C] hover:pl-4"
               >
                 {link.name}
               </Link>
             </li>
           ))}
         </ul>
-        <div className="mobile-actions">
-          <button className="cta-button" style={{ width: '100%' }}>
+        <div className="flex flex-col gap-4 mt-8">
+          <button className="w-full bg-gradient-to-r from-[#D4896C] to-[#C69C7B] text-white px-7 py-4 rounded-full font-quicksand font-semibold text-sm">
             Start Creating
           </button>
         </div>
       </div>
 
+      {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(58, 58, 58, 0.4)',
-            backdropFilter: 'blur(4px)',
-            zIndex: 999
-          }}
+          className="fixed inset-0 bg-[#3A3A3A]/40 backdrop-blur z-[999]"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
