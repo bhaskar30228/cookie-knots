@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         
         {/* FIX: ml-64 add kiya taaki content sidebar ke peeche na chupe */}
         {/* FIX: w-full aur overflow-hidden taaki screen se bahar na jaye */}
-        <main className="flex-1 ml-64 min-h-screen border-l border-[#E8E2D9] overflow-x-hidden">
+        <main className="flex-1  min-h-screen border-l border-[#E8E2D9] overflow-x-hidden">
           <div className="w-full">
             {children}
           </div>

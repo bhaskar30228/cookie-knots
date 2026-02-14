@@ -1,6 +1,6 @@
 import { requireAuth } from "../../guards/requireAuth";
 import { ZodFastifyInstance } from "../../types/fastify";
-import { getMeService, loginService, registerService, updateMeService, verifyOtpService } from "./login.service";
+import { getMeService, loginService, registerService, updateMeService, verifyOtpService, verifyUserService } from "./login.service";
 import { loginSchema, registerSchema, UpdateUserSchema } from "./loginSchema";
 
 export async function loginRoutes(app: ZodFastifyInstance) {
@@ -115,6 +115,29 @@ export async function loginRoutes(app: ZodFastifyInstance) {
         sameSite: "lax"
       })
       return reply.status(200).send({ message: "Logged out successfully" })
+    }
+  )
+
+  app.post("/verify-user",
+    {
+      preHandler:[requireAuth],
+    },
+    async (request,reply)=>{
+      try{
+        const userId=request.user?.sub
+
+        if(!userId){
+          return reply.status(401).send({message:"Unauthorized: No user ID found"})
+        }
+        const verify=await verifyUserService(app.prisma,userId);
+
+        return reply.status(201).send({
+          message:verify.message,
+          data:verify.email
+        })
+      }catch(error){
+        reply.status(500).send({ message: "Internal server error during verify" });
+      }
     }
   )
 }

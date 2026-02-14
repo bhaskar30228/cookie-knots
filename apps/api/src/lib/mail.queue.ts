@@ -12,9 +12,12 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const connection = { host: '127.0.0.1', port: 6379 };
-export const mailQueue = new Queue('mail-queue', { connection });
+const connection = { 
+  host: process.env.REDIS_HOST || '127.0.0.1', 
+  port: Number(process.env.REDIS_PORT) || 6379 
+};
 
+export const mailQueue = new Queue('mail-queue', { connection });
 export const mailWorker = new Worker('mail-queue', async (job) => {
   console.log(`Worker processing job: ${job.name}`);
 
@@ -23,6 +26,7 @@ export const mailWorker = new Worker('mail-queue', async (job) => {
     
     try {
       await transporter.sendMail({
+        
         from: '"Cookie Knots" <sabunkumar083@gmail.com>',
         to: email,
         subject: "Verify your email",
@@ -34,6 +38,18 @@ export const mailWorker = new Worker('mail-queue', async (job) => {
     }
   }
 
+  if (job.name === "daily-token-cleanup") {
+    const deleted = await prisma.verificationToken.deleteMany({
+      where: {
+        expiresAt: {
+          lt: new Date(),
+        },
+      },
+    });
+    
+    console.log(` Cleanup: Removed ${deleted.count} expired tokens.`);
+  }
+
   if (job.name === 'cleaning-unverified') {
     const { userId } = job.data;
     const user = await prisma.user.findUnique({ where: { id: userId } });
@@ -41,4 +57,34 @@ export const mailWorker = new Worker('mail-queue', async (job) => {
       await prisma.user.delete({ where: { id: userId } });
     }
   }
+
+  if(job.name==="verification-reminder"){
+    const {userId}=job.data;
+    const user=await prisma.user.findUnique({
+      where:{id:userId},
+    })
+    if(user &&!user.isEmailVerified){
+      await transporter.sendMail({
+        from:"sabunkumar083@gmail.com",
+        to:user.email,
+        subject:"Don't forger to verify",
+        html: `<p>Hi ${user.name}, your account is almost ready. Please verify your email within the next 12 hours or your account will be removed.</p>`
+      })
+    }
+  }
+
 }, { connection });
+
+
+
+export async function setupCronJobs() {
+  await mailQueue.add(
+    "daily-token-cleanup",
+    {},
+    {
+      repeat: {
+        pattern: "0 0 * * *", 
+      },
+    }
+  );
+}

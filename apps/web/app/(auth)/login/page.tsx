@@ -10,12 +10,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Sparkles, ArrowRight, Scissors } from "lucide-react";
 import Link from "next/link";
 
-// 1. Move the UI and logic into a separate internal component
 function LoginForm() {
   const { isLoading: authLoading, data } = useAuth();
   const { mutate, isPending } = useLogin();
-  
-  // useSearchParams is now safe because it's inside a Suspense boundary
+
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/";
   const router = useRouter();
@@ -148,7 +146,6 @@ function LoginForm() {
   );
 }
 
-// 2. The default export now just wraps the form in Suspense
 export default function LoginPage() {
   return (
     <Suspense fallback={

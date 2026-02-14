@@ -16,7 +16,10 @@ const transporter = nodemailer_1.default.createTransport({
         pass: process.env.GMAIL_APP_PASSWORD,
     },
 });
-const connection = { host: '127.0.0.1', port: 6379 };
+const connection = {
+    host: process.env.REDIS_HOST || '127.0.0.1',
+    port: Number(process.env.REDIS_PORT) || 6379
+};
 exports.mailQueue = new bullmq_1.Queue('mail-queue', { connection });
 exports.mailWorker = new bullmq_1.Worker('mail-queue', async (job) => {
     console.log(`Worker processing job: ${job.name}`);

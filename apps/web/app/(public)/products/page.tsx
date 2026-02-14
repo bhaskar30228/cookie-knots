@@ -6,124 +6,141 @@ import { useState } from 'react';
 
 export default function ProductList() {
     const [page, setPage] = useState(1);
-    const limit = 10;
+    const limit = 12;
     const { data, isLoading } = useProducts({ page, limit });
-    console.log(data.products,"abcdakfagag")
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-[#FFF5F5]">
-                <div className="animate-pulse text-red-400 font-medium">Stitching your products...</div>
+            <div className="flex items-center justify-center min-h-screen bg-[#FDFBF7]">
+                <div className="text-center">
+                    <div className="inline-block w-16 h-16 border-4 border-[#D4896C] border-t-transparent rounded-full animate-spin mb-6"></div>
+                    <p className="text-[#3A3A3A] font-semibold text-lg">
+                        Crafting your collection...
+                    </p>
+                </div>
             </div>
         );
     }
 
     return (
-        <section className="w-full min-h-screen bg-[#FFF5F5]">
-            <div 
-                style={{ 
-                    padding: '80px 5% 40px 5%', // Responsive-ish manual padding
-                    maxWidth: '1400px', 
-                    margin: '0 auto' 
-                }}
-            >
+        <section className="w-full bg-[#FDFBF7] relative overflow-hidden min-h-screen">
+            {/* Decorative Background Elements */}
+            <div className="absolute -top-20 -right-20 w-96 h-96 bg-[#D4896C]/5 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute bottom-40 -left-20 w-80 h-80 bg-[#9CAF88]/5 rounded-full blur-3xl pointer-events-none"></div>
+
+            {/* Main Content Container */}
+            <div className="max-w-[1400px] mx-auto px-6 md:px-12 pt-32 pb-24 relative z-10">
+                
                 {/* Header Section */}
-                <header className="mb-16 border-l-4 border-red-400 pl-6">
-                    <h1 className="text-5xl md:text-6xl font-serif font-bold text-gray-800 tracking-tight">
+                <header className="text-center mb-16 md:mb-24">
+                    <div className="inline-flex items-center gap-2 bg-white border border-[#D4896C]/20 text-[#D4896C] px-6 py-2 rounded-full mb-8 shadow-sm">
+                        <span className="text-lg">🧶</span>
+                        <span className="text-xs font-bold tracking-[0.2em] uppercase">Handcrafted Collection</span>
+                    </div>
+                    
+                    <h1 className="text-5xl md:text-7xl font-bold text-[#3A3A3A] mb-8 font-serif">
                         Our Products
                     </h1>
-                    <p className="text-xl text-gray-500 mt-4 max-w-2xl font-light italic">
-                        Unique, handcrafted crochet pieces made with patience and care.
+                    
+                    <p className="text-lg md:text-xl text-[#3A3A3A]/70 max-w-2xl mx-auto leading-relaxed">
+                        Each piece is lovingly handcrafted with premium yarn, patience, and attention to detail.
                     </p>
                 </header>
 
-                {/* Products Grid */}
+                {/* Products Grid - Improved Spacing */}
                 {data?.products && data.products.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
-                        {data.products.map((product: any) => (
-                            <Link href={`/products/${product.slug}`} key={product.id} className="group">
-                                <div className="bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col h-full border border-red-50 hover:-translate-y-2">
-                                    
-                                    {/* Image Container with Soft Shadow */}
-                                    <div className="relative aspect-[4/5] mb-6 rounded-[1.5rem] overflow-hidden bg-gray-100 shadow-inner">
-                                        {product.images?.[0] ? (
-                                            <Image
-                                                src={product.images[0].url}
-                                                alt={product.name}
-                                                fill
-                                                className="object-cover group-hover:scale-110 transition-transform duration-700"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-300 italic">
-                                                Coming Soon
+                    <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+                            {data.products.map((product: any) => (
+                                <Link 
+                                    href={`/products/${product.slug}`} 
+                                    key={product.id} 
+                                    className="group block"
+                                >
+                                    <div className="bg-white rounded-[2rem] overflow-hidden border border-[#E8E2D9] shadow-sm hover:shadow-2xl transition-all duration-500 h-full flex flex-col hover:-translate-y-3">
+                                        
+                                        {/* Image Container */}
+                                        <div className="aspect-[4/5] relative overflow-hidden bg-[#F9F7F2]">
+                                            {product.images?.[0] ? (
+                                                <Image
+                                                    src={product.images[0].url}
+                                                    alt={product.name}
+                                                    fill
+                                                    className="object-cover group-hover:scale-110 transition-transform duration-700"
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full flex items-center justify-center">
+                                                    <span className="text-4xl opacity-20">🧶</span>
+                                                </div>
+                                            )}
+
+                                            {/* Out of Stock Overlay */}
+                                            {(!product.stock || product.stock.quantity === 0) && (
+                                                <div className="absolute inset-0 bg-[#3A3A3A]/60 backdrop-blur-[2px] flex items-center justify-center">
+                                                    <span className="text-white font-bold px-4 py-2 border-2 border-white rounded-full">
+                                                        Out of Stock
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Product Info */}
+                                        <div className="p-8 flex flex-col flex-grow">
+                                            <div className="flex justify-between items-start mb-4">
+                                                <span className="text-[10px] font-black text-[#D4896C] uppercase tracking-widest">
+                                                    {product.category?.name || 'Handmade'}
+                                                </span>
+                                                <span className="text-xl font-bold text-[#3A3A3A]">
+                                                    ₹{(product.price / 100).toFixed(0)}
+                                                </span>
                                             </div>
-                                        )}
-                                        {/* Status Badge */}
-                                        <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-1 rounded-full text-[10px] font-bold tracking-widest text-gray-800 uppercase shadow-sm">
-                                            {product.stock?.quantity > 0 ? 'In Stock' : 'Pre-Order'}
+
+                                            <h3 className="text-xl font-bold text-[#3A3A3A] mb-4 group-hover:text-[#D4896C] transition-colors line-clamp-2">
+                                                {product.name}
+                                            </h3>
+
+                                            <div className="mt-auto pt-6 border-t border-[#F2EFE9] flex items-center justify-between">
+                                                <span className="text-xs font-bold text-[#8C7E6A] uppercase tracking-wider">
+                                                    Details
+                                                </span>
+                                                <div className="w-8 h-8 rounded-full bg-[#FDFBF7] border border-[#E8E2D9] flex items-center justify-center group-hover:bg-[#D4896C] group-hover:text-white transition-all">
+                                                    →
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                    
-                                    {/* Content Section */}
-                                    <div className="px-2 flex flex-col flex-grow">
-                                        <div className="flex justify-between items-start mb-2">
-                                            <span className="text-[11px] font-bold text-red-300 uppercase tracking-[0.2em]">
-                                                {product.category?.name || 'Handmade'}
-                                            </span>
-                                            <span className="text-lg font-black text-gray-800">
-                                                ₹{(product.price ).toFixed(2)}
-                                            </span>
-                                        </div>
-                                        
-                                        <h3 className="text-xl font-bold text-gray-800 group-hover:text-red-400 transition-colors duration-300 leading-tight mb-3">
-                                            {product.name}
-                                        </h3>
-                                        
-                                        <p className="text-sm text-gray-500 line-clamp-2 font-light leading-relaxed mb-6">
-                                            {product.description}
-                                        </p>
-                                        
-                                        {/* Interaction Bar */}
-                                        <div className="mt-auto pt-4 flex items-center border-t border-gray-50">
-                                            <span className="text-xs font-bold text-gray-400 group-hover:text-red-400 transition-colors uppercase tracking-widest">
-                                                View Details
-                                            </span>
-                                            <div className="ml-auto w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-red-400 group-hover:text-white transition-all duration-300 shadow-sm">
-                                                <span className="text-lg">→</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
+                                </Link>
+                            ))}
+                        </div>
+
+                        {/* Pagination - Centered */}
+                        <div className="flex items-center justify-center gap-4 mt-20">
+                            <button 
+                                onClick={() => setPage(p => Math.max(1, p - 1))} 
+                                disabled={page === 1}
+                                className="p-4 rounded-full border border-[#E8E2D9] disabled:opacity-30 hover:bg-white transition-all shadow-sm"
+                            >
+                                ←
+                            </button>
+                            <span className="w-12 h-12 flex items-center justify-center rounded-full bg-[#D4896C] text-white font-bold">
+                                {page}
+                            </span>
+                            <button 
+                                onClick={() => setPage(p => p + 1)} 
+                                disabled={data?.products.length < limit}
+                                className="p-4 rounded-full border border-[#E8E2D9] disabled:opacity-30 hover:bg-white transition-all shadow-sm"
+                            >
+                                →
+                            </button>
+                        </div>
+                    </>
                 ) : (
-                    <div className="text-center py-32 bg-white/50 rounded-[3rem] border-2 border-dashed border-red-100">
-                        <h3 className="text-2xl font-serif text-gray-400">Our needles are busy...</h3>
-                        <p className="text-gray-400 mt-2">New pieces coming very soon.</p>
+                    <div className="text-center py-20 bg-white rounded-[3rem] border border-[#E8E2D9]">
+                        <span className="text-6xl block mb-6">🧶</span>
+                        <h3 className="text-2xl font-bold text-[#3A3A3A]">Coming Soon</h3>
+                        <p className="text-[#8C7E6A]">We are busy knitting new pieces for you.</p>
                     </div>
                 )}
-
-                {/* Simple, Elegant Pagination */}
-                <div className="mt-24 flex justify-center items-center space-x-8">
-                    <button 
-                        onClick={() => setPage(p => Math.max(1, p - 1))} 
-                        disabled={page === 1}
-                        className="text-sm font-bold uppercase tracking-widest text-gray-400 hover:text-red-400 disabled:opacity-20 transition-colors"
-                    >
-                        Prev
-                    </button>
-                    <div className="w-10 h-10 rounded-full bg-red-400 text-white flex items-center justify-center font-bold shadow-lg shadow-red-200">
-                        {page}
-                    </div>
-                    <button 
-                        onClick={() => setPage(p => p + 1)} 
-                        disabled={data?.products.length < limit}
-                        className="text-sm font-bold uppercase tracking-widest text-gray-400 hover:text-red-400 disabled:opacity-20 transition-colors"
-                    >
-                        Next
-                    </button>
-                </div>
             </div>
         </section>
     );

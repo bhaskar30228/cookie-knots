@@ -32,7 +32,7 @@ export const UpdateUserSchema = z.object({
 
 
 
-export const VerifyUserInput=z.object({
+export const VerifyUserInputSchema=z.object({
     userId:z.string(),
     otp:z.string(),
 })

@@ -101,12 +101,12 @@ export async function updateUser(data:updateProfileInput){
 }
 
 
-export async function verifyUser(data:VerifyUserInput){
+export async function verifyOpt(data:VerifyUserInput){
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
   const response=await fetch(`${backendUrl}/auth/verify-otp`,{
     method:"POST",
     headers:{
-      "COntent-type":"application/json"
+      "Content-type":"application/json"
     },
     body:JSON.stringify(data),
     credentials:"include"
@@ -118,4 +118,23 @@ export async function verifyUser(data:VerifyUserInput){
   }
   const result = await response.json();
   return result.message;
+}
+
+
+
+export async function VerifyUser(data:string) {
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const response=await fetch(`${backendUrl}/auth/verify-user`,{
+    method:"POST",
+    body:JSON.stringify(data),
+    credentials:"include"
+  })
+
+  if(!response.ok){
+    const errorData=await response.json()
+    throw new Error(errorData.message)
+  }
+
+  const result=await response.json();
+  return result;
 }

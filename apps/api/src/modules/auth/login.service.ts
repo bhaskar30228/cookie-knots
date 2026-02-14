@@ -53,9 +53,14 @@ export async function registerService(prisma: PrismaClient, input: registerInput
 
     await mailQueue.add('send-otp',{email:input.email,otp})
 
+    await mailQueue.add('verification-reminder',
+        {userId:newUser.id},
+        {delay:12*60*60*1000}
+    )
+
     await mailQueue.add('cleaning-unverified',
         { userId:newUser.id},
-        {delay:2*60*1000}
+        {delay:24*60*60*1000}
     )
     return { message: "Registration initiated. Please verify your email.", userId: newUser.id };
 }
@@ -92,4 +97,46 @@ export async function verifyOtpService(prisma: PrismaClient, userId: string, otp
   ]);
 
   return { message: "Verification successful" };
+}
+
+
+export async function verifyUserService(prisma:PrismaClient,userId:string) {
+    const user=await prisma.user.findUnique({
+        where:{id:userId},
+        select:{
+            email:true,
+            isEmailVerified: true
+        }
+    })
+    if(!user){
+        throw new Error("User not found");
+    }
+
+    if (user.isEmailVerified) {
+        return { message: "Your email is already verified!", email: user.email };
+    }
+    const otp=Math.floor(100000+Math.random()*900000).toString();
+    const existingOtp=await prisma.verificationToken.findFirst({
+        where:{
+            userId:userId,
+            type:"EMAIL_VERIFY",
+            expiresAt:{gt:new Date()}
+        }
+    })
+    if (existingOtp) {
+        return { 
+            message: "A valid OTP was already sent. Please check your inbox or try again in a few minutes.", 
+            email: user.email 
+        };
+    }
+    await prisma.verificationToken.create({
+        data:{
+            userId:userId,
+            token:otp,
+            type:"EMAIL_VERIFY",
+            expiresAt:new Date(Date.now() +15*60*1000)
+        }
+    })
+    await mailQueue.add("send-otp",{email:user.email,otp})
+    return {message:"Verification otp is sent to you email please verify it",email}
 }
