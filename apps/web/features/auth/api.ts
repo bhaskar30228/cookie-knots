@@ -1,5 +1,7 @@
+import { getSession } from "next-auth/react";
 import { updateProfileInput, VerifyUserInput } from "./type";
 import { AddressInput, LoginInput, RegisterInput } from "./type";
+import { Session } from "inspector/promises";
 
 export async function signIn(data: LoginInput) {
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -20,10 +22,32 @@ export async function signIn(data: LoginInput) {
 
 export async function getMe() {
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-
   const response = await fetch(`${backendUrl}/auth/me`, {
     credentials: "include",
   });
+  
+  if(response.status===401){
+    const session=await getSession();
+    if(session){
+      await fetch(`${backendUrl}/auth/google`,{
+        method:"POST",
+        credentials:"include",
+        headers:{
+          "Content-type":"application/json"
+        },
+        body: JSON.stringify({
+                    email: session.user?.email,
+                    name: session.user?.name,
+                    googleId: (session as any).googleId,
+                }),  
+      })
+      const retry=await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/me`,{
+        credentials:"include",
+      })
+      if (retry.ok) return retry.json();
+    }
+    throw new Error("Not authenticated");
+  }
 
   if (!response.ok) {
     throw new Error("Not authenticated");

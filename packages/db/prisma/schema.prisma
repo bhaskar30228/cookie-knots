@@ -28,13 +28,19 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+
 model User {
   id       String  @id @default(uuid())
   name     String
   email    String  @unique
   password String?
   role     Role    @default(CUSTOMER)
-
+  provider AuthProvider @default(LOCAL)
+  providerId String? @unique
   isEmailVerified Boolean @default(false)
   isBlocked       Boolean @default(false)
 

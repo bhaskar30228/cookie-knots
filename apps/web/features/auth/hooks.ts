@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "./error";
 import { updateProfileInput } from "./type";
-import { error } from "console";
 export function useLogin() {
     const router = useRouter();
     const searchParams = useSearchParams();
