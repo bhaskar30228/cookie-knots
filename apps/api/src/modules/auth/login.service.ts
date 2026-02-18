@@ -1,6 +1,6 @@
 import { PrismaClient } from "@mydb/db";
 import { AppError } from "../../errors/AppErrors";
-import { loginInput, registerInput, updateProfileInput } from "./loginSchema";
+import { AuthInput, loginInput, registerInput, updateProfileInput } from "./loginSchema";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { loginRepo, me } from "./login.repo";
@@ -11,6 +11,9 @@ export async function loginService(prisma: PrismaClient, input: loginInput) {
     const user =await loginRepo.find(prisma, {email:input.email});
     if(!user){
         throw new AppError("Invalid email",401);
+    }
+    if(user.provider!=="LOCAL"){
+        throw new AppError("Please login with Google",400)
     }
     const isPasswordValid=await bcrypt.compare(input.password,user.password||"");
     if(!isPasswordValid){
@@ -24,6 +27,45 @@ export async function loginService(prisma: PrismaClient, input: loginInput) {
     );
     return {token,message:"Login successful"};
 }
+
+
+export async function googleAuthService(prisma:PrismaClient,data:AuthInput) {
+    let user=await prisma.user.findUnique({
+        where:{email:data.email},
+    })
+
+    if(!user){
+        user=await prisma.user.create({
+            data:{
+                email:data.email,
+                name:data.name,
+                provider:"GOOGLE",
+                providerId:data.googleId,
+                isEmailVerified:true
+            }
+        });
+    }
+
+    if(user.provider==="LOCAL" && !user.providerId){
+        await prisma.user.update({
+            where:{id:user.id},
+            data:{
+                provider:"GOOGLE",
+                providerId:data.googleId,
+                isEmailVerified:true,
+            }
+        })
+    }
+
+    const token=jwt.sign(
+        {sub:user.id,email:user.email,role:user.role},process.env.JWT_SECRET!,
+        {expiresIn:"1h"}
+    )
+
+    return {token,message:"Google login successful"}
+}
+
+
 
 export async function registerService(prisma: PrismaClient, input: registerInput & {name:string}) {
     const existingUser=await loginRepo.find(prisma,{email:input.email});

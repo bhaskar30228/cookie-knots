@@ -10,8 +10,16 @@ export type loginInput=z.infer<typeof loginSchema>;
 
 export const registerSchema = loginSchema.extend({
   name: z.string().min(2).max(100),
-  role: z.enum(["ADMIN", "CUSTOMER"]).optional(),
+  role: RoleEnum.optional(),
 });
+
+export const googleAuthSchema=z.object({
+  email: z.string(),
+  name:z.string(),
+  googleId:z.string()
+});
+
+export type AuthInput=z.infer<typeof googleAuthSchema>
 
 export type registerInput=z.infer<typeof registerSchema>;
 
@@ -21,3 +29,5 @@ export const UpdateUserSchema = z.object({
 });
 
 export type updateProfileInput=z.infer<typeof UpdateUserSchema>
+
+

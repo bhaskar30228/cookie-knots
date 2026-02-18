@@ -1,7 +1,7 @@
 import { requireAuth } from "../../guards/requireAuth";
 import { ZodFastifyInstance } from "../../types/fastify";
-import { getMeService, loginService, registerService, updateMeService, verifyOtpService, verifyUserService } from "./login.service";
-import { loginSchema, registerSchema, UpdateUserSchema } from "./loginSchema";
+import { getMeService, googleAuthService, loginService, registerService, updateMeService, verifyOtpService, verifyUserService } from "./login.service";
+import { googleAuthSchema, loginSchema, registerSchema, UpdateUserSchema } from "./loginSchema";
 
 export async function loginRoutes(app: ZodFastifyInstance) {
 
@@ -30,7 +30,7 @@ export async function loginRoutes(app: ZodFastifyInstance) {
       const login = await loginService(app.prisma, request.body);
       reply.setCookie("auth_token", login.token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: process.env.NODE_ENV === "production" ? true : false,
         sameSite: "lax",
         path: "/",
         maxAge: 60 * 60
@@ -49,6 +49,26 @@ export async function loginRoutes(app: ZodFastifyInstance) {
       const register = await registerService(app.prisma, request.body);
       return reply.status(201).send({ message: register.message, userId: register.userId });
     }
+  ),
+  app.post("/google",
+  {
+    schema:{
+      body:googleAuthSchema
+    }
+  },
+  async(request,reply)=>{
+    const {email,name,googleId}=request.body
+    const result=await googleAuthService(app.prisma,{email,name,googleId})
+
+    reply.setCookie("auth_token",result.token,{
+      httpOnly:true,
+      secure: process.env.NODE_ENV === "production" ? true : false,
+      sameSite:"lax",
+      path:"/",
+      maxAge:60*60
+    })
+    return reply.status(200).send(result)
+  }
   )
 
   app.get("/me",
