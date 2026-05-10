@@ -7,26 +7,28 @@ const prisma = getPrismaClient();
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: "sabunkumar083@gmail.com", 
+    user: "sabunkumar083@gmail.com",
     pass: process.env.GMAIL_APP_PASSWORD,
   },
 });
 
-const connection = { 
-  host: process.env.REDIS_HOST || '127.0.0.1', 
-  port: Number(process.env.REDIS_PORT) || 6379 
+const connection = {
+  host: process.env.REDIS_HOST || '127.0.0.1',
+  port: Number(process.env.REDIS_PORT) || 6379
 };
 
 export const mailQueue = new Queue('mail-queue', { connection });
+
+
 export const mailWorker = new Worker('mail-queue', async (job) => {
   console.log(`Worker processing job: ${job.name}`);
 
   if (job.name === 'send-otp') {
     const { email, otp } = job.data;
-    
+
     try {
       await transporter.sendMail({
-        
+
         from: '"Cookie Knots" <sabunkumar083@gmail.com>',
         to: email,
         subject: "Verify your email",
@@ -46,8 +48,9 @@ export const mailWorker = new Worker('mail-queue', async (job) => {
         },
       },
     });
-    
+
     console.log(` Cleanup: Removed ${deleted.count} expired tokens.`);
+    
   }
 
   if (job.name === 'cleaning-unverified') {
@@ -58,23 +61,55 @@ export const mailWorker = new Worker('mail-queue', async (job) => {
     }
   }
 
-  if(job.name==="verification-reminder"){
-    const {userId}=job.data;
-    const user=await prisma.user.findUnique({
-      where:{id:userId},
+  if (job.name === "verification-reminder") {
+    const { userId } = job.data;
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
     })
-    if(user &&!user.isEmailVerified){
+    if (user && !user.isEmailVerified) {
       await transporter.sendMail({
-        from:"sabunkumar083@gmail.com",
-        to:user.email,
-        subject:"Don't forger to verify",
+        from: "sabunkumar083@gmail.com",
+        to: user.email,
+        subject: "Don't forger to verify",
         html: `<p>Hi ${user.name}, your account is almost ready. Please verify your email within the next 12 hours or your account will be removed.</p>`
       })
     }
   }
 
-}, { connection });
+}, { connection ,    concurrency: 5, });
 
+
+export const idepotentKeyQueue = new Queue("idepotent-queue", {
+  connection
+})
+
+export const idempotencyQueue = new Queue("idempotency-cleanup", {
+  connection,
+});
+
+export const idempotencyWorker = new Worker(
+  "idempotency-cleanup",
+  async (job) => {
+    if (job.name !== "clean-idempotency") return;
+
+    const cutoff = new Date(
+      Date.now() - 24 * 60 * 60 * 1000
+    );
+
+    const deleted = await prisma.idempotencyKey.deleteMany({
+      where: {
+        createdAt: {
+          lt: cutoff,
+        },
+      },
+    });
+
+    console.log(
+      `Idempotency cleanup: removed ${deleted.count} expired keys`
+    );
+  },
+  { connection ,    concurrency: 1,}
+);
 
 
 export async function setupCronJobs() {
@@ -83,7 +118,16 @@ export async function setupCronJobs() {
     {},
     {
       repeat: {
-        pattern: "0 0 * * *", 
+        pattern: "0 0 * * *",
+      },
+    }
+  );
+  await idempotencyQueue.add(
+    "clean-idempotency",
+    {},
+    {
+      repeat: {
+        pattern: "0 0 * * *", // every day at midnight
       },
     }
   );

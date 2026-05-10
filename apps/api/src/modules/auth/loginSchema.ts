@@ -30,4 +30,6 @@ export const UpdateUserSchema = z.object({
 
 export type updateProfileInput=z.infer<typeof UpdateUserSchema>
 
-
+export const registerHeadersSchema = z.object({
+  "idempotency-key": z.string(),
+});

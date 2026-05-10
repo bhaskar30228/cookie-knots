@@ -6,12 +6,14 @@ import jwt from "jsonwebtoken";
 import { loginRepo, me } from "./login.repo";
 import { mailQueue } from "../../lib/mail.queue";
 import { email } from "zod";
+import { generateRefreshToken, hashToken } from "./auth.utils";
 
 export async function loginService(prisma: PrismaClient, input: loginInput) {
     const user =await loginRepo.find(prisma, {email:input.email});
     if(!user){
         throw new AppError("Invalid email",401);
-    }
+    };
+
     if(user.provider!=="LOCAL"){
         throw new AppError("Please login with Google",400)
     }
@@ -20,12 +22,22 @@ export async function loginService(prisma: PrismaClient, input: loginInput) {
         throw new AppError("Invalid password",401);
     }
     
+    const refreshToken = generateRefreshToken();
+    const refreshTokenHash = hashToken(refreshToken)
+    await prisma.refreshToken.create({
+      data: {
+        tokenHash: refreshTokenHash,
+        userId: user.id,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      },
+    });
+    
     const token=jwt.sign(
         {sub:user.id,email:user.email,role:user.role},
         process.env.JWT_SECRET!,
-        {expiresIn:"1h"}
+        {expiresIn:"15m"}
     );
-    return {token,message:"Login successful"};
+    return {token,message:"Login successful",refreshToken};
 }
 
 
@@ -66,45 +78,94 @@ export async function googleAuthService(prisma:PrismaClient,data:AuthInput) {
 }
 
 
+export async function registerService(
+  prisma: PrismaClient,
+  input: registerInput & { name: string },
+  idempotencyKey: string
+) {
+  let userId: string | null = null;
+  let otp: string | null = null;
+  let response: any;
 
-export async function registerService(prisma: PrismaClient, input: registerInput & {name:string}) {
-    const existingUser=await loginRepo.find(prisma,{email:input.email});
-    if(existingUser){
-        throw new AppError("Email already exists",409);
-        
-    } 
-    const hashedPassword=await bcrypt.hash(input.password,10);
-    const otp=Math.floor(100000+Math.random()*900000).toString();
-    const newUser=await prisma.user.create({
-        data:{
-            email:input.email,
-            password:hashedPassword,
-            name:input.name,
-            role:input.role||"CUSTOMER",
-            isEmailVerified:false
-        }
-    });
-    await prisma.verificationToken.create({
-        data:{
-            userId:newUser.id,
-            token:otp,
-            type:"EMAIL_VERIFY",
-            expiresAt:new Date(Date.now() +15*60*1000)
-        }
+  const result = await prisma.$transaction(async (tx) => {
+    const cached = await tx.idempotencyKey.findUnique({
+      where: { key: idempotencyKey },
     });
 
-    await mailQueue.add('send-otp',{email:input.email,otp})
+    if (cached) {
+      return { cached: true, response: cached.responseBody };
+    }
 
-    await mailQueue.add('verification-reminder',
-        {userId:newUser.id},
-        {delay:12*60*60*1000}
-    )
+    const existingUser = await tx.user.findUnique({
+      where: { email: input.email },
+    });
 
-    await mailQueue.add('cleaning-unverified',
-        { userId:newUser.id},
-        {delay:24*60*60*1000}
-    )
-    return { message: "Registration initiated. Please verify your email.", userId: newUser.id };
+    if (existingUser) {
+      throw new AppError("Email already exists", 409);
+    }
+
+    const hashedPassword = await bcrypt.hash(input.password, 10);
+    otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    const newUser = await tx.user.create({
+      data: {
+        email: input.email,
+        password: hashedPassword,
+        name: input.name,
+        role: input.role || "CUSTOMER",
+        isEmailVerified: false,
+      },
+    });
+
+    userId = newUser.id;
+
+    await tx.verificationToken.create({
+      data: {
+        userId: newUser.id,
+        token: otp,
+        type: "EMAIL_VERIFY",
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      },
+    });
+
+    response = {
+      message: "Registration initiated. Please verify your email.",
+      userId: newUser.id,
+    };
+
+    await tx.idempotencyKey.create({
+      data: {
+        key: idempotencyKey,
+        endpoint: "/auth/register",
+        responseBody: response,
+        statusCode: 201,
+      },
+    });
+
+    return { cached: false, response };
+  });
+  if (result.cached) {
+    return result;
+  }
+
+  await mailQueue.add("send-otp", {
+    email: input.email,
+    otp,
+  });
+
+  await mailQueue.add(
+    "verification-reminder",
+    { userId },
+    { delay: 12 * 60 * 60 * 1000 }
+  );
+
+  await mailQueue.add(
+    "cleaning-unverified",
+    { userId },
+    { delay: 24 * 60 * 60 * 1000 }
+  );
+
+  return result;
 }
 
 export async function getMeService(prisma: PrismaClient, userId: string) {

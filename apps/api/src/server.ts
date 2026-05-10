@@ -47,7 +47,7 @@ export function buildServer() {
       'https://cookie-knots-web.vercel.app'
     ],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type'],
+    allowedHeaders: ['Content-Type',"Idempotency-Key",],
     credentials: true,
   });
   app.addHook('onReady', async () => {

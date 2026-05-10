@@ -51,6 +51,16 @@ model User {
   orders            Order[]
   auditLogs         AuditLog[]
   VerificationToken VerificationToken[]
+  RefreshToken      RefreshToken[]
+}
+
+model RefreshToken {
+  id    String @id @default(uuid())
+  tokenHash   String
+  userId    String
+  user    User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  expiresAt   DateTime
+  createAt    DateTime @default(now())
 }
 
 model Product {
@@ -199,4 +209,15 @@ model OrderItem {
   quantity    Int
 
   createdAt DateTime @default(now())
+}
+
+
+
+model IdempotencyKey {
+  id            String   @id @default(uuid())
+  key           String   @unique
+  endpoint      String
+  responseBody  Json
+  statusCode    Int
+  createdAt     DateTime @default(now())
 }

@@ -50,17 +50,27 @@ export function useLogout() {
 }
 
 export function UseRegister() {
-    return useMutation({
-        mutationFn: (data: RegisterInput) => register(data),
-        onSuccess: (data) => {
-            toast.success(data.message);
-        },
-        onError: (error) => {
-            toast.error(getErrorMessage(error))
-        }
-    })
-}
+  return useMutation({
+    mutationFn: (data: RegisterInput & { idempotencyKey: string }) =>
+    register(data),
+    retry: (failureCount, error: any) => {
+      if (!error?.status) return failureCount < 3;
+      if (error.status >= 500) return failureCount < 3;
+      return false;
+    },
 
+    retryDelay: (attempt) =>
+      Math.min(1000 * 2 ** attempt, 5000),
+
+    onSuccess: (data) => {
+      toast.success(data.message);
+    },
+
+    onError: (error: any) => {
+      toast.error(error.message || "Registration failed");
+    },
+  });
+}
 
 export function useAddAddress() {
     const qc = useQueryClient();

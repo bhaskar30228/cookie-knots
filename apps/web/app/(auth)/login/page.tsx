@@ -9,11 +9,8 @@ import { LoginInput } from "@/features/auth/type";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Sparkles, ArrowRight, Scissors } from "lucide-react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
-import { useQueryClient } from "@tanstack/react-query";
 
 function LoginForm() {
-  const qc = useQueryClient()
   const { isLoading: authLoading, data } = useAuth();
   const { mutate, isPending } = useLogin();
 
@@ -142,10 +139,12 @@ function LoginForm() {
                 Join the Knot
               </Link>
               <button
-  onClick={() => signIn("google", { callbackUrl: "/auth/callback" })}
->
-  Continue with Google
-</button>
+                onClick={() => {
+                  window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/google`;
+                }}
+              >
+                Continue with Google
+              </button>
             </p>
           </div>
         </div>

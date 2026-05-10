@@ -14,7 +14,7 @@ import OtpInput from "@/components/auth/OtpInput"; // Assuming you created this 
 export default function RegisterPage() {
     const router = useRouter();
     const { data: auth, isLoading: authLoading } = useAuth();
-    
+
     // States for Modal
     const [showOtpModal, setShowOtpModal] = useState(false);
     const [userId, setUserId] = useState<string | null>(null);
@@ -32,17 +32,25 @@ export default function RegisterPage() {
 
     useEffect(() => {
         if (auth && !showOtpModal) {
-        router.replace("/products");
-    }
-    }, [auth, router,showOtpModal])
+            router.replace("/products");
+        }
+    }, [auth, router, showOtpModal])
 
     const onRegisterSubmit = (data: RegisterInput) => {
-        registerMutate(data, {
-            onSuccess: (response: any) => {
-                setUserId(response.userId);
-                setShowOtpModal(true);
+        const idempotencyKey = crypto.randomUUID();
+
+        registerMutate(
+            {
+                ...data,
+                idempotencyKey,
+            },
+            {
+                onSuccess: (response) => {
+                    setUserId(response.userId);
+                    setShowOtpModal(true);
+                },
             }
-        });
+        );
     };
 
     const handleOtpComplete = (otp: string) => {
@@ -65,7 +73,7 @@ export default function RegisterPage() {
             {showOtpModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#2C362B]/60 backdrop-blur-sm">
                     <div className="bg-[#FDFBF7] w-full max-w-md rounded-[2.5rem] p-10 shadow-2xl border border-[#E8E2D9] relative animate-in fade-in zoom-in duration-300">
-                        <button 
+                        <button
                             onClick={() => setShowOtpModal(false)}
                             className="absolute top-6 right-6 text-[#8C7E6A] hover:text-[#2C362B] transition-colors"
                         >
@@ -78,10 +86,10 @@ export default function RegisterPage() {
                             </div>
                             <h2 className="text-3xl font-serif font-bold text-[#2C362B] mb-2">Verify Email</h2>
                             <p className="text-[#8C7E6A] mb-8">We've sent a 6-digit code to your email. Please enter it below to activate your account.</p>
-                            
-                            <OtpInput 
-                                onComplete={handleOtpComplete} 
-                                disabled={isVerifying} 
+
+                            <OtpInput
+                                onComplete={handleOtpComplete}
+                                disabled={isVerifying}
                             />
 
                             {isVerifying && (
@@ -89,7 +97,7 @@ export default function RegisterPage() {
                                     <Loader2 className="animate-spin" size={20} />
                                     <span>Verifying...</span>
                                 </div>
-                            ) }
+                            )}
 
                             <p className="mt-8 text-sm text-[#8C7E6A]">
                                 Didn't get the code? <button className="text-[#7C9070] font-bold hover:underline">Resend</button>
@@ -134,8 +142,8 @@ export default function RegisterPage() {
                     <form onSubmit={handleSubmit(onRegisterSubmit)} className="space-y-10">
                         {/* Fields (Name, Email, Password - same as your original) */}
                         <div className="space-y-8">
-                             {/* Name Field */}
-                             <div className="group">
+                            {/* Name Field */}
+                            <div className="group">
                                 <label className="block text-xs font-bold text-[#2C362B] mb-2 ml-1 uppercase tracking-[0.15em]">Full Name</label>
                                 <input type="text" {...register("name")} className="w-full pl-2 pr-4 py-4 bg-transparent border-b border-[#E8E2D9] outline-none focus:border-[#7C9070] transition-all text-lg placeholder:text-[#D1C7B7] font-medium" placeholder="John Doe" />
                                 {errors.name && <p className="text-red-400 text-sm mt-2 font-medium">{errors.name.message}</p>}
