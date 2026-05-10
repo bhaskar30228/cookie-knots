@@ -14,7 +14,8 @@ const transporter = nodemailer.createTransport({
 
 const connection = {
   host: process.env.REDIS_HOST || '127.0.0.1',
-  port: Number(process.env.REDIS_PORT) || 6379
+  port: Number(process.env.REDIS_PORT) || 6379,
+  password: process.env.REDIS_PASSWORD,
 };
 
 export const mailQueue = new Queue('mail-queue', { connection });
